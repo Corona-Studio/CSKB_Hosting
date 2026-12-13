@@ -1,4 +1,4 @@
-import { mountGraphicPlane } from './graphic-plane-bg';
+import { mountArchiveGrid } from './archive-grid-bg';
 import { initSearchModal } from './search';
 
 type ThemePreference = 'light' | 'dark' | 'system';
@@ -417,22 +417,58 @@ function initCopyAndLightbox(signal: AbortSignal): void {
   }
 }
 
-function initDirectoryTabs(signal: AbortSignal): void {
-  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-dir-tab]'));
-  const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-dir-panel]'));
+function initKnowledgeExplorer(signal: AbortSignal): void {
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-explorer-tab]'));
+  const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-explorer-panel]'));
+  const filterInput = document.querySelector<HTMLInputElement>('[data-explorer-filter]');
   if (tabs.length === 0 || panels.length === 0) return;
+
+  const applyFilter = () => {
+    const query = filterInput ? filterInput.value.trim().toLowerCase() : '';
+    const activePanel = panels.find((p) => !p.hasAttribute('hidden'));
+    if (!activePanel) return;
+
+    const groups = Array.from(activePanel.querySelectorAll<HTMLElement>('[data-explorer-group]'));
+    for (const group of groups) {
+      const groupLabel = (group.dataset.groupLabel || '').toLowerCase();
+      const items = Array.from(group.querySelectorAll<HTMLElement>('[data-explorer-item]'));
+      if (!query) {
+        group.removeAttribute('hidden');
+        items.forEach((it) => it.removeAttribute('hidden'));
+        continue;
+      }
+
+      const groupMatches = groupLabel.includes(query);
+      let visibleCount = 0;
+      for (const item of items) {
+        const label = (item.dataset.itemLabel || item.textContent || '').toLowerCase();
+        if (groupMatches || label.includes(query)) {
+          item.removeAttribute('hidden');
+          visibleCount += 1;
+        } else {
+          item.setAttribute('hidden', '');
+        }
+      }
+      group.toggleAttribute('hidden', visibleCount === 0);
+    }
+  };
 
   tabs.forEach((tab) => {
     tab.addEventListener(
       'click',
       () => {
-        const target = tab.dataset.dirTab;
-        tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.dirTab === target)));
-        panels.forEach((p) => p.toggleAttribute('hidden', p.dataset.dirPanel !== target));
+        const target = tab.dataset.explorerTab;
+        tabs.forEach((t) =>
+          t.setAttribute('aria-selected', String(t.dataset.explorerTab === target)),
+        );
+        panels.forEach((p) => p.toggleAttribute('hidden', p.dataset.explorerPanel !== target));
+        applyFilter();
       },
       { signal },
     );
   });
+
+  filterInput?.addEventListener('input', applyFilter, { signal });
 }
 
 function initScrollReveals(signal: AbortSignal): void {
@@ -472,10 +508,10 @@ function initScrollReveals(signal: AbortSignal): void {
   signal.addEventListener('abort', () => observer.disconnect());
 }
 
-function initGraphicBackground(signal: AbortSignal): void {
-  const host = document.querySelector<HTMLElement>('[data-graphic-plane-host]');
+function initArchiveGridBackground(signal: AbortSignal): void {
+  const host = document.querySelector<HTMLElement>('[data-archive-grid-host]');
   if (!host) return;
-  const dispose = mountGraphicPlane(host);
+  const dispose = mountArchiveGrid(host);
   signal.addEventListener('abort', dispose);
 }
 
@@ -490,9 +526,9 @@ function bootPage(): void {
   initSidebarControls(signal);
   initTocAndProgress(signal);
   initCopyAndLightbox(signal);
-  initDirectoryTabs(signal);
+  initKnowledgeExplorer(signal);
   initScrollReveals(signal);
-  initGraphicBackground(signal);
+  initArchiveGridBackground(signal);
 }
 
 let interactionsRegistered = false;

@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import HomePage from '@/components/HomePage.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { getLocaleConfig, LOCALE_CODES, type LocaleCode } from '@/lib/docs';
+import { getLocaleConfig, getRecentLocaleDocs, LOCALE_CODES, type LocaleCode } from '@/lib/docs';
 
 export function getStaticPaths() {
   return LOCALE_CODES.map((locale) => ({
@@ -14,6 +14,7 @@ const locale = Astro.params.locale as LocaleCode;
 const allDocs = await getCollection('docs');
 const localeCfg = getLocaleConfig(locale);
 const totalLocaleDocs = allDocs.filter((d) => d.id.startsWith(`${locale}/`)).length;
+const recentDocs = getRecentLocaleDocs(allDocs, locale, 6);
 
 const localeSwitches = LOCALE_CODES.map((code) => {
   const cfg = getLocaleConfig(code);
@@ -33,5 +34,5 @@ const localeSwitches = LOCALE_CODES.map((code) => {
   currentPath={`/${locale}/`}
   localeSwitches={localeSwitches}
 >
-  <HomePage locale={locale} totalLocaleDocs={totalLocaleDocs} />
+  <HomePage locale={locale} totalLocaleDocs={totalLocaleDocs} recentDocs={recentDocs} />
 </BaseLayout>

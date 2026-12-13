@@ -51,7 +51,7 @@ const localeHome = locale === 'zhCN' ? '/' : `/${locale}/`;
         height="345"
         class="block h-auto w-[124px] object-contain invert transition-opacity group-hover:opacity-80 motion-reduce:transition-none sm:w-[164px] dark:invert-0"
       />
-      <span class="kb-brand-tag">/ KB</span>
+      <span class="kb-brand-tag">DOCS / KB</span>
     </a>
 
     <nav aria-label={localeCfg.ui.mainNavigation} class="kb-nav">
@@ -306,11 +306,11 @@ const localeHome = locale === 'zhCN' ? '/' : `/${locale}/`;
   }
 
   .kb-brand-tag {
-    border: 1px solid var(--border);
-    background: var(--card);
-    padding: 2px 7px;
-    color: var(--primary-ink);
-    font: 700 10px/1.3 var(--font-code);
+    border: 1px solid color-mix(in srgb, var(--primary-ink) 45%, transparent);
+    background: var(--primary);
+    padding: 3px 8px;
+    color: var(--primary-foreground);
+    font: 800 10px/1.3 var(--font-code);
     letter-spacing: 0.1em;
     white-space: nowrap;
   }

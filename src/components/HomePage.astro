@@ -1,21 +1,24 @@
 ---
-import { ArrowRight, ArrowUpRight, Search } from '@lucide/astro';
+import { ArrowDown, ArrowRight, ArrowUpRight, Filter, Search } from '@lucide/astro';
 import IconMapper from '@/components/IconMapper.astro';
 import {
+  buildExplorerGroups,
   countSidebarDocs,
-  flattenSidebar,
   getFirstSidebarLink,
   getLocaleConfig,
   getNavigation,
+  LOCALE_CODES,
   type LocaleCode,
+  type RecentDocSummary,
 } from '@/lib/docs';
 
 interface Props {
   locale: LocaleCode;
   totalLocaleDocs: number;
+  recentDocs: RecentDocSummary[];
 }
 
-const { locale, totalLocaleDocs } = Astro.props;
+const { locale, totalLocaleDocs, recentDocs } = Astro.props;
 const localeCfg = getLocaleConfig(locale);
 const sidebar = getNavigation(locale).sidebar;
 
@@ -25,416 +28,472 @@ const tracks = sidebar.map((group) => ({
   description: group.description ?? '',
   href: getFirstSidebarLink(group) ?? `/${locale}/guide/`,
   docCount: countSidebarDocs(group),
-  links: flattenSidebar(group.items ?? (group.link ? [group] : [])).slice(0, 8),
+  subGroups: buildExplorerGroups(group),
 }));
 
-const directoryTracks = tracks.filter((t) => t.links.length > 0).slice(0, 4);
+const quickLaunchTracks = tracks.slice(0, 5);
 ---
 
-<!-- HERO -->
-<section class="kb-hero bg-background text-foreground">
-  <div class="kb-graphic-bg" aria-hidden="true">
-    <div class="kb-graphic-canvas" data-graphic-plane-host></div>
-    <div class="kb-graphic-shade"></div>
-    <span class="kb-graphic-caption">
-      CSKB / ARCHIVE — 001
-      <br />
-      DOCS. SPECS. GUIDES.
-    </span>
+<!-- BAND 1: COMPACT SPLIT ARCHIVE COMMAND MASTHEAD -->
+<section class="kb-masthead border-b border-border bg-background text-foreground">
+  <div class="kb-blueprint-bg" aria-hidden="true">
+    <div class="kb-blueprint-canvas" data-archive-grid-host></div>
+    <div class="kb-blueprint-fade"></div>
   </div>
 
-  <div class="m-container relative z-10 py-20 md:py-28">
-    <div class="max-w-3xl">
-      <div class="m-hero-badge m-kicker mb-7">
-        <span>{localeCfg.hero.badge}</span>
+  <div class="m-container relative z-10 py-10 md:py-14">
+    <div class="grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
+      <!-- Left: Editorial Masthead & Command Search -->
+      <div class="lg:col-span-7">
+        <div class="mb-5 flex flex-wrap items-center gap-3">
+          <span class="kb-telemetry-pill m-kicker">
+            <span class="m-signal-dot" aria-hidden="true"></span>
+            <span>ARCHIVE // KB.CORONA.STUDIO</span>
+          </span>
+          <span class="m-kicker text-muted-foreground">
+            {totalLocaleDocs} {localeCfg.ui.articlesUnit} · 4 LOCALES
+          </span>
+        </div>
+
+        <h1 class="kb-masthead-title">
+          {localeCfg.siteTitle}<span class="text-primary">/</span>
+        </h1>
+        <p class="m-kicker mt-3 text-primary-ink">
+          CSKB · CORONA STUDIO TECHNICAL DOCUMENTATION
+        </p>
+        <p class="mt-3 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base">
+          {localeCfg.hero.subtitle}
+        </p>
+
+        <!-- Command Search Console -->
+        <div class="kb-cmd-search mt-6 max-w-2xl">
+          <Search class="size-4 shrink-0 text-primary-ink" />
+          <input
+            type="search"
+            data-hero-search-input
+            placeholder={localeCfg.ui.searchPlaceholder}
+            aria-label={localeCfg.ui.searchPlaceholder}
+            class="kb-cmd-search-input"
+          />
+          <button type="button" data-open-search class="kb-cmd-search-btn">
+            <span>⌘K</span>
+          </button>
+        </div>
+
+        <!-- Quick Topic Shortcut Pills -->
+        <div class="mt-4 flex flex-wrap gap-2">
+          {
+            localeCfg.hero.quickTopics.map((topic) => (
+              <a href={topic.link} class="kb-topic-pill">
+                <span>{topic.label}</span>
+                <ArrowUpRight class="size-3 opacity-70" />
+              </a>
+            ))
+          }
+        </div>
+
+        <!-- Compact Actions -->
+        <div class="m-actions mt-6">
+          <a href={localeCfg.hero.primaryCta.link} class="m-btn m-btn-primary">
+            <span>{localeCfg.hero.primaryCta.text}</span>
+            <ArrowRight class="size-4" />
+          </a>
+          <a href="#explorer" class="m-btn m-btn-outline">
+            <span>{localeCfg.ui.tracksTitle}</span>
+            <ArrowDown class="size-4" />
+          </a>
+          <a
+            href={localeCfg.hero.repoCta.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="m-btn m-btn-outline"
+          >
+            <span>{localeCfg.hero.repoCta.text}</span>
+            <ArrowUpRight class="size-4" />
+          </a>
+        </div>
       </div>
 
-      <h1 class="kb-hero-title">
-        {localeCfg.hero.displayTop}
-        <br />
-        {localeCfg.hero.displayBottom}<span class="text-primary">/</span>
-      </h1>
+      <!-- Right: Quick-Launch Reference Desk -->
+      <aside class="m-showcase-frame lg:col-span-5" aria-label={localeCfg.ui.tracksTitle}>
+        <div class="m-kicker flex items-center justify-between border-b border-border bg-muted px-4 py-2.5">
+          <span class="text-primary-ink">QUICK LAUNCH // ENTRY POINTS</span>
+          <span>INDEX</span>
+        </div>
 
-      <p class="mt-5 text-xl font-extrabold tracking-tight sm:text-2xl">
-        {localeCfg.siteTitle}
-      </p>
-      <p class="mt-3 max-w-xl text-sm leading-7 text-muted-foreground sm:text-base">
-        {localeCfg.hero.subtitle}
-      </p>
+        <div class="divide-y divide-border">
+          {
+            quickLaunchTracks.map((track, idx) => (
+              <a
+                href={track.href}
+                class="group flex items-center justify-between gap-3 px-4 py-3 text-foreground no-underline transition-colors hover:bg-primary hover:text-primary-foreground"
+              >
+                <div class="flex min-w-0 items-center gap-3">
+                  <span class="font-mono text-[11px] font-bold text-muted-foreground group-hover:text-primary-foreground">
+                    0{idx + 1}
+                  </span>
+                  <IconMapper name={track.icon} class="size-4 shrink-0 text-primary-ink group-hover:text-primary-foreground" />
+                  <div class="min-w-0">
+                    <span class="block truncate text-sm font-extrabold tracking-tight">
+                      {track.title}
+                    </span>
+                    <span class="block truncate font-mono text-[10px] text-muted-foreground group-hover:text-primary-foreground/85">
+                      {track.href}
+                    </span>
+                  </div>
+                </div>
+                <div class="flex shrink-0 items-center gap-2">
+                  <span class="border border-border bg-background px-1.5 py-0.5 font-mono text-[10px] font-bold text-muted-foreground group-hover:border-primary-foreground/40 group-hover:bg-transparent group-hover:text-primary-foreground">
+                    {track.docCount}
+                  </span>
+                  <ArrowRight class="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                </div>
+              </a>
+            ))
+          }
+        </div>
 
-      <!-- Hero Command Search Bar -->
-      <div class="kb-hero-search mt-7 max-w-xl">
-        <Search class="size-4 shrink-0 text-primary-ink" />
+        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-muted px-4 py-2.5">
+          <span class="m-kicker">LOCALE</span>
+          <div class="flex flex-wrap gap-1.5">
+            {
+              LOCALE_CODES.map((code) => {
+                const cfg = getLocaleConfig(code);
+                const href = code === 'zhCN' ? '/' : `/${code}/`;
+                const active = code === locale;
+                return (
+                  <a
+                    href={href}
+                    aria-current={active ? 'page' : undefined}
+                    class:list={[
+                      'border px-2 py-0.5 font-mono text-[10px] font-bold no-underline transition-colors',
+                      active
+                        ? 'border-primary-ink bg-primary text-primary-foreground'
+                        : 'border-border bg-card text-foreground hover:bg-accent',
+                    ]}
+                  >
+                    {cfg.shortLabel}
+                  </a>
+                );
+              })
+            }
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- BAND 2: INTERACTIVE TWO-PANE KNOWLEDGE EXPLORER -->
+<section class="border-b border-border py-12 md:py-16" id="explorer">
+  <div class="m-container">
+    <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="m-kicker mb-2 text-primary-ink">{localeCfg.ui.tracksKicker}</p>
+        <h2 class="kb-section-title">{localeCfg.ui.tracksTitle}</h2>
+      </div>
+      <label class="kb-explorer-filter">
+        <Filter class="size-3.5 text-muted-foreground" />
         <input
           type="search"
-          data-hero-search-input
-          placeholder={localeCfg.ui.searchPlaceholder}
-          aria-label={localeCfg.ui.searchPlaceholder}
-          class="kb-hero-search-input"
+          data-explorer-filter
+          placeholder={localeCfg.ui.filterSidebar}
+          aria-label={localeCfg.ui.filterSidebar}
+          class="kb-explorer-filter-input"
         />
-        <button type="button" data-open-search class="kb-hero-search-btn">
-          <span>⌘K</span>
-        </button>
-      </div>
+      </label>
+    </div>
 
-      <!-- Quick Topic Pills -->
-      <div class="mt-4 flex flex-wrap gap-2">
+    <div class="grid border border-border bg-card lg:grid-cols-[272px_minmax(0,1fr)]">
+      <!-- Left Track Rail -->
+      <div class="kb-explorer-rail" role="tablist" aria-label={localeCfg.ui.tracksTitle}>
         {
-          localeCfg.hero.quickTopics.map((topic) => (
-            <a href={topic.link} class="kb-topic-pill">
-              <span>{topic.label}</span>
-              <ArrowUpRight class="size-3 opacity-70" />
-            </a>
+          tracks.map((track, idx) => (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={idx === 0 ? 'true' : 'false'}
+              data-explorer-tab={String(idx)}
+              class="kb-explorer-tab"
+            >
+              <IconMapper name={track.icon} class="size-4 shrink-0" />
+              <span class="min-w-0 flex-1 truncate text-left">{track.title}</span>
+              <span class="kb-explorer-count">{track.docCount}</span>
+            </button>
           ))
         }
       </div>
 
-      <div class="m-actions">
-        <a href={localeCfg.hero.primaryCta.link} class="m-btn m-btn-primary">
-          <span>{localeCfg.hero.primaryCta.text}</span>
-          <ArrowRight class="size-4" />
-        </a>
-        <a href={localeCfg.hero.secondaryCta.link} class="m-btn m-btn-outline">
-          <span>{localeCfg.hero.secondaryCta.text}</span>
-          <ArrowUpRight class="size-4" />
-        </a>
-        <a
-          href={localeCfg.hero.repoCta.link}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="m-btn m-btn-outline"
-        >
-          <span>{localeCfg.hero.repoCta.text}</span>
-          <ArrowUpRight class="size-4" />
-        </a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- MARATHON TICKER -->
-<div class="m-ticker">
-  <span>DOCS / SPECS / GUIDES</span>
-  <span>{totalLocaleDocs} {localeCfg.ui.articlesUnit} · 4 LOCALES · MIT</span>
-</div>
-
-<!-- 01 / KNOWLEDGE TRACKS -->
-<section class="m-section" id="tracks">
-  <div class="m-container">
-    <div class="mb-10" data-scroll-reveal>
-      <div class="m-rule m-kicker m-heading-rule">
-        <span class="m-heading-code">{localeCfg.ui.tracksKicker}</span>
-        <span>CORONA STUDIO / INDEX</span>
-      </div>
-      <h2>{localeCfg.ui.tracksTitle}</h2>
-    </div>
-
-    <div class="m-grid">
-      {
-        tracks.map((track, idx) => (
-          <a
-            href={track.href}
-            data-scroll-reveal
-            data-reveal-delay={idx % 3}
-            class="group flex flex-col justify-between no-underline hover:bg-primary hover:text-primary-foreground"
-          >
-            <div>
-              <div class="mb-10 flex items-center justify-between gap-4">
-                <span class="m-kicker group-hover:text-primary-foreground">
-                  [ {String(idx + 1).padStart(2, '0')} ] · {track.docCount} {localeCfg.ui.articlesUnit}
-                </span>
-                <IconMapper name={track.icon} class="size-5" />
-              </div>
-              <h3 class="text-2xl font-extrabold tracking-tight">{track.title}</h3>
-              {track.description && (
-                <p class="mt-3 mb-6 text-sm leading-7 text-muted-foreground group-hover:text-primary-foreground">
-                  {track.description}
-                </p>
-              )}
-            </div>
-            <div class="flex items-center justify-between pt-2 text-xs font-bold uppercase tracking-wider">
-              <span>{localeCfg.ui.browseTrack}</span>
-              <ArrowUpRight class="size-5" />
-            </div>
-          </a>
-        ))
-      }
-
-      <a
-        href="https://github.com/Corona-Studio/docs"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-scroll-reveal
-        data-reveal-delay="2"
-        class="group flex flex-col justify-between bg-foreground text-background no-underline hover:bg-primary hover:text-primary-foreground"
-      >
-        <div>
-          <div class="mb-10 flex items-center justify-between">
-            <span class="font-mono text-xs tracking-widest opacity-80">OPEN SOURCE / MIT</span>
-            <span class="m-signal-dot" aria-hidden="true"></span>
-          </div>
-          <h3 class="text-2xl font-extrabold tracking-tight">{localeCfg.ui.contributeTitle}</h3>
-          <p class="mt-3 mb-6 text-sm leading-7 opacity-85">
-            {localeCfg.ui.contributeDesc}
-          </p>
-        </div>
-        <div class="flex items-center justify-between pt-2 font-mono text-xs font-bold">
-          <span>GITHUB / CORONA-STUDIO/DOCS</span>
-          <ArrowUpRight class="size-5" />
-        </div>
-      </a>
-    </div>
-  </div>
-</section>
-
-<!-- 02 / CAPABILITIES -->
-<section class="m-section">
-  <div class="m-container">
-    <div class="mb-10" data-scroll-reveal>
-      <div class="m-rule m-kicker m-heading-rule">
-        <span class="m-heading-code">{localeCfg.ui.featuresKicker}</span>
-        <span>KNOWLEDGE ARCHITECTURE</span>
-      </div>
-      <h2>{localeCfg.ui.featuresTitle}</h2>
-    </div>
-
-    <div class="m-grid">
-      {
-        localeCfg.features.map((feat, idx) => (
-          <article data-scroll-reveal data-reveal-delay={idx % 3}>
-            <div class="mb-8 flex items-center justify-between">
-              <span class="m-kicker">0{idx + 1} /</span>
-              <IconMapper name={feat.icon} class="size-5 text-primary-ink" />
-            </div>
-            <h3 class="text-xl font-extrabold tracking-tight">{feat.title}</h3>
-            <p class="mt-3 mb-0 text-sm leading-7 text-muted-foreground">{feat.details}</p>
-          </article>
-        ))
-      }
-    </div>
-  </div>
-</section>
-
-<!-- 03 / INTERACTIVE QUICK DIRECTORY & ECOSYSTEM LINKS -->
-<section class="m-section">
-  <div class="m-container">
-    <div class="mb-10" data-scroll-reveal>
-      <div class="m-rule m-kicker m-heading-rule">
-        <span class="m-heading-code">{localeCfg.ui.directoryKicker}</span>
-        <span>CORONA STUDIO / NETWORK</span>
-      </div>
-      <h2>{localeCfg.ui.directoryTitle}</h2>
-    </div>
-
-    <div class="grid gap-8 lg:grid-cols-12">
-      <!-- Interactive Directory Tabs -->
-      <div class="border border-border bg-card lg:col-span-7" data-scroll-reveal>
-        <div class="flex flex-wrap border-b border-border bg-muted" role="tablist">
-          {
-            directoryTracks.map((track, idx) => (
-              <button
-                type="button"
-                role="tab"
-                aria-selected={idx === 0 ? 'true' : 'false'}
-                data-dir-tab={String(idx)}
-                class="kb-dir-tab"
-              >
-                <span class="font-mono text-[10px] opacity-70">0{idx + 1}</span>
-                <span>{track.title}</span>
-              </button>
-            ))
-          }
-        </div>
-        <div class="p-6">
-          {
-            directoryTracks.map((track, idx) => (
-              <div data-dir-panel={String(idx)} hidden={idx !== 0}>
-                <div class="mb-4 flex items-center justify-between border-b border-border pb-3">
-                  <span class="m-kicker text-primary-ink">
-                    {track.docCount} {localeCfg.ui.articlesUnit}
-                  </span>
-                  <a href={track.href} class="inline-flex items-center gap-1 text-xs font-bold text-primary-ink hover:underline">
-                    <span>{localeCfg.ui.browseTrack}</span>
-                    <ArrowRight class="size-3.5" />
-                  </a>
-                </div>
-                <ul class="divide-y divide-border">
-                  {track.links.map((item, lIdx) => (
-                    <li>
-                      <a
-                        href={item.link}
-                        class="flex items-center justify-between gap-3 py-3 text-sm font-semibold hover:text-primary-ink"
-                      >
-                        <span class="flex items-center gap-3 min-w-0">
-                          <span class="font-mono text-[11px] text-muted-foreground">
-                            {String(lIdx + 1).padStart(2, '0')}
-                          </span>
-                          <span class="truncate">{item.text}</span>
-                        </span>
-                        <ArrowRight class="size-3.5 shrink-0 opacity-60" />
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))
-          }
-        </div>
-      </div>
-
-      <!-- Showcase Frame Ecosystem Links -->
-      <div class="m-showcase-frame flex flex-col justify-between lg:col-span-5" data-scroll-reveal data-reveal-delay="1">
-        <div class="m-kicker flex items-center justify-between border-b border-border px-5 py-3">
-          <span>CS / ECOSYSTEM</span>
-          <span>{localeCfg.ecosystemTitle}</span>
-        </div>
-        <div class="divide-y divide-border">
-          {
-            localeCfg.ecosystemLinks.map((eco) => {
-              const external = eco.link.startsWith('http');
-              return (
-                <a
-                  href={eco.link}
-                  target={external ? '_blank' : undefined}
-                  rel={external ? 'noopener noreferrer' : undefined}
-                  class="flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-primary hover:text-primary-foreground"
-                >
-                  <div>
-                    <span class="block font-mono text-[10px] tracking-widest opacity-70">
-                      {eco.tag}
-                    </span>
-                    <span class="mt-0.5 block text-base font-extrabold tracking-tight">
-                      {eco.title}
+      <!-- Right Content Pane -->
+      <div class="min-w-0 p-5 md:p-7">
+        {
+          tracks.map((track, idx) => (
+            <div data-explorer-panel={String(idx)} hidden={idx !== 0}>
+              <div class="mb-6 flex flex-wrap items-start justify-between gap-4 border-b border-border pb-4">
+                <div>
+                  <div class="flex items-center gap-2.5">
+                    <span class="m-kicker text-primary-ink">
+                      [ {String(idx + 1).padStart(2, '0')} ] · {track.docCount} {localeCfg.ui.articlesUnit}
                     </span>
                   </div>
-                  <ArrowUpRight class="size-4 shrink-0" />
+                  <h3 class="mt-1.5 text-2xl font-extrabold tracking-tight">{track.title}</h3>
+                  {track.description && (
+                    <p class="mt-1.5 max-w-2xl text-sm leading-6 text-muted-foreground">
+                      {track.description}
+                    </p>
+                  )}
+                </div>
+                <a href={track.href} class="m-btn m-btn-outline py-2 text-xs">
+                  <span>{localeCfg.ui.browseTrack}</span>
+                  <ArrowRight class="size-3.5" />
                 </a>
-              );
-            })
-          }
-        </div>
-        <div class="m-kicker border-t border-border bg-muted px-5 py-3 flex justify-between">
-          <span>KB.CORONA.STUDIO</span>
-          <span>INDEPENDENT SINCE 2016</span>
-        </div>
+              </div>
+
+              <div class="grid gap-4 md:grid-cols-2">
+                {track.subGroups.map((sub) => (
+                  <div
+                    class="border border-border bg-background p-4"
+                    data-explorer-group
+                    data-group-label={sub.title}
+                  >
+                    <div class="mb-3 flex items-center justify-between border-b border-border pb-2">
+                      {sub.link ? (
+                        <a
+                          href={sub.link}
+                          class="text-sm font-extrabold tracking-tight text-foreground no-underline hover:text-primary-ink"
+                        >
+                          {sub.title}
+                        </a>
+                      ) : (
+                        <span class="text-sm font-extrabold tracking-tight text-foreground">
+                          {sub.title}
+                        </span>
+                      )}
+                      <span class="font-mono text-[10px] text-muted-foreground">
+                        {sub.items.length}
+                      </span>
+                    </div>
+                    <ul class="space-y-1">
+                      {sub.items.map((item) => (
+                        <li
+                          data-explorer-item
+                          data-item-label={item.text}
+                        >
+                          <a
+                            href={item.link}
+                            class="flex items-center justify-between gap-2 px-2 py-1.5 text-xs font-semibold text-muted-foreground no-underline transition-colors hover:bg-accent hover:text-accent-foreground"
+                          >
+                            <span class="truncate">{item.text}</span>
+                            {item.badge ? (
+                              <span class="shrink-0 border border-border px-1 font-mono text-[9px]">
+                                {item.badge}
+                              </span>
+                            ) : (
+                              <ArrowRight class="size-3 shrink-0 opacity-45" />
+                            )}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))
+        }
       </div>
     </div>
   </div>
 </section>
 
-<!-- 04 / OPEN KNOWLEDGE BANNER -->
-<section class="bg-primary text-primary-foreground">
-  <div class="m-container py-16 md:py-22" data-scroll-reveal>
-    <p class="m-kicker mb-6 text-primary-foreground">{localeCfg.ui.ctaKicker}</p>
-    <h2 class="max-w-3xl">{localeCfg.ui.ctaTitle}</h2>
-    <p class="mt-5 max-w-xl text-base leading-8 opacity-90">{localeCfg.ui.ctaDescription}</p>
-    <div class="m-actions">
-      <a
-        href="https://github.com/Corona-Studio/docs"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="m-btn border-current bg-transparent text-current hover:bg-foreground hover:text-background"
-      >
-        <span>GITHUB / DOCS</span>
-        <ArrowUpRight class="size-4" />
-      </a>
-      <a
-        href="/sitemap"
-        class="m-btn border-current bg-transparent text-current hover:bg-foreground hover:text-background"
-      >
-        <span>SITEMAP</span>
-        <ArrowRight class="size-4" />
-      </a>
-      <a
-        href="/llms.txt"
-        class="m-btn border-current bg-transparent text-current hover:bg-foreground hover:text-background"
-      >
-        <span>LLMS.TXT</span>
-        <ArrowUpRight class="size-4" />
-      </a>
+<!-- BAND 3: ASYMMETRIC REFERENCE FEED (RECENT UPDATES + SCOPE & ECOSYSTEM) -->
+<section class="py-12 md:py-16">
+  <div class="m-container">
+    <div class="grid items-start gap-10 lg:grid-cols-12">
+      <!-- Left: Recently Updated Ledger -->
+      <div class="lg:col-span-7">
+        <div class="m-rule m-kicker m-heading-rule mb-4">
+          <span class="m-heading-code">02 / RECENTLY UPDATED</span>
+          <span>GIT ARCHIVE LOG</span>
+        </div>
+
+        <div class="divide-y divide-border border border-border bg-card">
+          {
+            recentDocs.map((doc) => (
+              <a
+                href={doc.url}
+                class="group block px-5 py-4 no-underline transition-colors hover:bg-accent"
+              >
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="m-kicker text-primary-ink">{doc.section}</span>
+                  <span class="font-mono text-[11px] text-muted-foreground">
+                    {doc.updatedLabel && `${doc.updatedLabel} · `}~{doc.readingMinutes} {localeCfg.ui.minRead}
+                  </span>
+                </div>
+                <div class="mt-1.5 flex items-baseline justify-between gap-4">
+                  <h3 class="text-base font-extrabold tracking-tight text-foreground group-hover:text-accent-foreground">
+                    {doc.title}
+                  </h3>
+                  <ArrowRight class="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary-ink" />
+                </div>
+                {doc.description && (
+                  <p class="mt-1.5 line-clamp-2 text-xs leading-6 text-muted-foreground">
+                    {doc.description}
+                  </p>
+                )}
+              </a>
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- Right: Scope & Ecosystem Desk -->
+      <div class="space-y-8 lg:col-span-5">
+        <div>
+          <div class="m-rule m-kicker m-heading-rule mb-4">
+            <span class="m-heading-code">03 / SCOPE &amp; STANDARDS</span>
+            <span>{localeCfg.ui.featuresTitle}</span>
+          </div>
+
+          <div class="divide-y divide-border border border-border bg-card">
+            {
+              localeCfg.features.map((feat, idx) => (
+                <div class="flex items-start gap-3.5 px-4 py-3.5">
+                  <span class="mt-0.5 font-mono text-[11px] font-bold text-muted-foreground">
+                    0{idx + 1}
+                  </span>
+                  <IconMapper name={feat.icon} class="mt-0.5 size-4 shrink-0 text-primary-ink" />
+                  <div class="min-w-0">
+                    <h3 class="text-sm font-extrabold tracking-tight">{feat.title}</h3>
+                    <p class="mt-0.5 text-xs leading-5 text-muted-foreground">{feat.details}</p>
+                  </div>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+
+        <div class="border border-border bg-card">
+          <div class="m-kicker flex items-center justify-between border-b border-border bg-muted px-4 py-2.5">
+            <span class="text-primary-ink">04 / {localeCfg.ecosystemTitle}</span>
+            <span>MIT OPEN DOCS</span>
+          </div>
+
+          <div class="grid gap-px bg-border sm:grid-cols-2">
+            {
+              localeCfg.ecosystemLinks.map((eco) => {
+                const external = eco.link.startsWith('http');
+                return (
+                  <a
+                    href={eco.link}
+                    target={external ? '_blank' : undefined}
+                    rel={external ? 'noopener noreferrer' : undefined}
+                    class="flex items-center justify-between gap-2 bg-card px-4 py-3 text-foreground no-underline transition-colors hover:bg-primary hover:text-primary-foreground"
+                  >
+                    <div class="min-w-0">
+                      <span class="block font-mono text-[9px] tracking-widest opacity-70">
+                        {eco.tag}
+                      </span>
+                      <span class="block truncate text-xs font-extrabold">{eco.title}</span>
+                    </div>
+                    <ArrowUpRight class="size-3.5 shrink-0" />
+                  </a>
+                );
+              })
+            }
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-muted px-4 py-2.5 font-mono text-[11px]">
+            <a
+              href="https://github.com/Corona-Studio/docs"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="font-bold text-primary-ink hover:underline"
+            >
+              {localeCfg.ui.contributeTitle} (GITHUB) ↗
+            </a>
+            <div class="flex items-center gap-4">
+              <a href="/sitemap" class="hover:text-primary-ink">SITEMAP</a>
+              <a href="/llms.txt" class="hover:text-primary-ink">LLMS.TXT</a>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
 <style>
-  .kb-hero {
-    display: flex;
+  .kb-masthead {
     position: relative;
-    align-items: center;
     isolation: isolate;
-    min-height: calc(100svh - 72px);
     overflow: hidden;
   }
 
-  .kb-hero-title {
-    font-size: clamp(3.15rem, 9vw, 8.2rem);
-    line-height: 0.94;
-    letter-spacing: -0.07em;
-  }
-
-  .kb-graphic-bg {
+  .kb-blueprint-bg {
     position: absolute;
     inset: 0;
     background: var(--background);
-    overflow: hidden;
     pointer-events: none;
   }
 
-  .kb-graphic-canvas {
+  .kb-blueprint-canvas {
     position: absolute;
     inset: 0;
-    background: linear-gradient(130deg, #f3eee3, #d8d7cc 65%, #626967);
+    background-image: radial-gradient(
+      color-mix(in srgb, var(--foreground) 11%, transparent) 1px,
+      transparent 1px
+    );
+    background-size: 16px 16px;
   }
 
-  .kb-graphic-canvas :global(canvas) {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-
-  .kb-graphic-shade {
+  .kb-blueprint-fade {
     position: absolute;
     inset: 0;
-    background:
-      linear-gradient(90deg, #f8f4eadc 0%, #f8f4eaa0 30%, #f8f4ea35 55%, transparent 74%),
-      linear-gradient(0deg, #f3eadb50, transparent 24%);
+    background: radial-gradient(
+      ellipse at 24% 44%,
+      color-mix(in srgb, var(--background) 82%, transparent) 0%,
+      color-mix(in srgb, var(--background) 32%, transparent) 58%,
+      transparent 100%
+    );
   }
 
-  .kb-graphic-caption {
-    position: absolute;
-    right: 36px;
-    bottom: 28px;
+  .kb-telemetry-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    padding: 5px 10px;
     color: var(--foreground);
-    font: 10px/1.8 var(--font-code);
-    letter-spacing: 0.12em;
-    text-align: right;
   }
 
-  :global(:root[theme-mode='dark']) .kb-graphic-canvas {
-    background: linear-gradient(130deg, #171714, #30302a 65%, #45453c);
+  .kb-masthead-title {
+    font-size: clamp(2.15rem, 4.4vw, 3.55rem);
+    line-height: 1.05;
+    letter-spacing: -0.055em;
   }
 
-  :global(:root[theme-mode='dark']) .kb-graphic-shade {
-    background:
-      linear-gradient(90deg, #151511d8 0%, #15151194 36%, #15151128 65%, transparent 80%),
-      linear-gradient(0deg, #15151160, transparent 24%);
+  .kb-section-title {
+    font-size: clamp(1.55rem, 2.8vw, 2.25rem);
+    line-height: 1.12;
   }
 
-  .kb-hero-search {
+  .kb-cmd-search {
     display: flex;
     align-items: center;
     gap: 10px;
     border: 1px solid var(--border);
-    background: color-mix(in srgb, var(--card) 92%, transparent);
+    background: var(--card);
     padding: 8px 10px 8px 14px;
-    box-shadow: 5px 5px 0 color-mix(in srgb, var(--foreground) 7%, transparent);
+    box-shadow: 4px 4px 0 color-mix(in srgb, var(--foreground) 7%, transparent);
   }
 
-  .kb-hero-search:focus-within {
+  .kb-cmd-search:focus-within {
     border-color: var(--ring);
   }
 
-  .kb-hero-search-input {
+  .kb-cmd-search-input {
     width: 100%;
     border: 0;
     background: transparent;
@@ -444,7 +503,7 @@ const directoryTracks = tracks.filter((t) => t.links.length > 0).slice(0, 4);
     outline: none;
   }
 
-  .kb-hero-search-btn {
+  .kb-cmd-search-btn {
     border: 1px solid var(--border);
     background: var(--muted);
     padding: 4px 9px;
@@ -452,7 +511,7 @@ const directoryTracks = tracks.filter((t) => t.links.length > 0).slice(0, 4);
     color: var(--foreground);
   }
 
-  .kb-hero-search-btn:hover {
+  .kb-cmd-search-btn:hover {
     background: var(--primary);
     color: var(--primary-foreground);
   }
@@ -462,8 +521,8 @@ const directoryTracks = tracks.filter((t) => t.links.length > 0).slice(0, 4);
     align-items: center;
     gap: 5px;
     border: 1px solid var(--border);
-    background: color-mix(in srgb, var(--card) 85%, transparent);
-    padding: 5px 10px;
+    background: var(--card);
+    padding: 4px 10px;
     font-size: 12px;
     font-weight: 700;
     color: var(--foreground);
@@ -480,40 +539,95 @@ const directoryTracks = tracks.filter((t) => t.links.length > 0).slice(0, 4);
     color: var(--primary-foreground);
   }
 
-  .kb-dir-tab {
-    display: inline-flex;
+  .kb-explorer-filter {
+    display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    padding: 7px 12px;
+    min-width: min(280px, 100%);
+  }
+
+  .kb-explorer-filter:focus-within {
+    border-color: var(--ring);
+  }
+
+  .kb-explorer-filter-input {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--foreground);
+    font-size: 13px;
+    outline: none;
+  }
+
+  .kb-explorer-rail {
+    display: flex;
+    flex-direction: column;
     border-right: 1px solid var(--border);
-    padding: 10px 14px;
-    font-size: 12px;
+    background: var(--muted);
+  }
+
+  .kb-explorer-tab {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+    border-left: 3px solid transparent;
+    padding: 13px 14px;
+    font-size: 13px;
     font-weight: 700;
     color: var(--muted-foreground);
     transition:
-      background-color 150ms ease,
-      color 150ms ease;
+      background-color 140ms ease,
+      color 140ms ease,
+      border-color 140ms ease;
   }
 
-  .kb-dir-tab:hover {
-    background: var(--accent);
-    color: var(--accent-foreground);
+  .kb-explorer-tab:hover {
+    background: var(--card);
+    color: var(--foreground);
   }
 
-  .kb-dir-tab[aria-selected='true'] {
+  .kb-explorer-tab[aria-selected='true'] {
+    border-left-color: var(--primary);
+    background: var(--card);
+    color: var(--foreground);
+  }
+
+  .kb-explorer-count {
+    border: 1px solid var(--border);
+    background: var(--background);
+    padding: 1px 6px;
+    font: 700 10px/1.4 var(--font-code);
+    color: var(--muted-foreground);
+  }
+
+  .kb-explorer-tab[aria-selected='true'] .kb-explorer-count {
+    border-color: color-mix(in srgb, var(--primary-ink) 40%, transparent);
     background: var(--primary);
     color: var(--primary-foreground);
   }
 
-  @media (max-width: 767px) {
-    .kb-graphic-canvas {
-      left: -45%;
-      width: 145%;
+  @media (max-width: 1023px) {
+    .kb-explorer-rail {
+      flex-direction: row;
+      overflow-x: auto;
+      border-right: 0;
+      border-bottom: 1px solid var(--border);
     }
 
-    .kb-graphic-caption {
-      right: 16px;
-      bottom: 16px;
-      font-size: 8px;
+    .kb-explorer-tab {
+      flex-shrink: 0;
+      border-bottom: 0;
+      border-left: 0;
+      border-top: 3px solid transparent;
+      padding: 11px 14px;
+    }
+
+    .kb-explorer-tab[aria-selected='true'] {
+      border-top-color: var(--primary);
     }
   }
 </style>

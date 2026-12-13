@@ -492,3 +492,118 @@ export function resolveLocaleSwitches(
     };
   });
 }
+
+export interface RecentDocSummary {
+  title: string;
+  description: string;
+  url: string;
+  section: string;
+  updatedIso: string;
+  updatedLabel: string;
+  readingMinutes: number;
+}
+
+export function getRecentLocaleDocs(
+  entries: CollectionEntry<'docs'>[],
+  locale: LocaleCode,
+  limit = 6,
+): RecentDocSummary[] {
+  const cfg = getLocaleConfig(locale);
+  const sidebar = getNavigation(locale).sidebar;
+
+  return entries
+    .filter((entry) => {
+      if (!entry.id.startsWith(`${locale}/`)) return false;
+      if (entry.data.status === 'wip') return false;
+      if (entry.data.layout === 'team' || entry.data.layout === 'links') return false;
+      return !estimateReadingStats(entry.body).isEmpty;
+    })
+    .map((entry) => {
+      const url = entryIdToUrl(entry.id);
+      const crumbs = findBreadcrumbs(sidebar, url);
+      const section = crumbs && crumbs.length > 0 ? crumbs[0].text : locale;
+      const updatedIso = getDocLastUpdated(entry.id) ?? '';
+      const updatedLabel = formatIsoDate(updatedIso, cfg.bcp47) ?? '';
+      const stats = estimateReadingStats(entry.body);
+      return {
+        title: extractDocTitle(entry),
+        description: extractDocDescription(entry),
+        url,
+        section,
+        updatedIso,
+        updatedLabel,
+        readingMinutes: stats.minutes,
+      };
+    })
+    .toSorted((a, b) => b.updatedIso.localeCompare(a.updatedIso))
+    .slice(0, limit);
+}
+
+export interface ExplorerLinkItem {
+  text: string;
+  link: string;
+  badge?: string;
+}
+
+export interface ExplorerSubGroup {
+  title: string;
+  link?: string;
+  items: ExplorerLinkItem[];
+}
+
+export function buildExplorerGroups(track: SidebarItem): ExplorerSubGroup[] {
+  if (!track.items || track.items.length === 0) {
+    return track.link
+      ? [
+          {
+            title: track.text,
+            link: track.link,
+            items: [{ text: track.text, link: track.link, badge: track.badge }],
+          },
+        ]
+      : [];
+  }
+
+  const groups: ExplorerSubGroup[] = [];
+  const rootItems: ExplorerLinkItem[] = [];
+
+  const collectLeaves = (items: SidebarItem[]): ExplorerLinkItem[] => {
+    const out: ExplorerLinkItem[] = [];
+    for (const child of items) {
+      if (child.link) {
+        out.push({ text: child.text, link: child.link, badge: child.badge });
+      }
+      if (child.items && child.items.length > 0) {
+        out.push(...collectLeaves(child.items));
+      }
+    }
+    return out;
+  };
+
+  for (const child of track.items) {
+    if (child.items && child.items.length > 0) {
+      const leaves: ExplorerLinkItem[] = [];
+      if (child.link) {
+        leaves.push({ text: child.text, link: child.link, badge: child.badge });
+      }
+      leaves.push(...collectLeaves(child.items));
+      groups.push({
+        title: child.text,
+        link: child.link,
+        items: leaves,
+      });
+    } else if (child.link) {
+      rootItems.push({ text: child.text, link: child.link, badge: child.badge });
+    }
+  }
+
+  if (rootItems.length > 0) {
+    groups.unshift({
+      title: track.text,
+      link: track.link,
+      items: rootItems,
+    });
+  }
+
+  return groups;
+}
