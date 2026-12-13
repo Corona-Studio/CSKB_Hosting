@@ -9,30 +9,31 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: checkout
-        uses: actions/checkout@v4.1.1
+      - name: Checkout
+        uses: actions/checkout@v4
         with:
           submodules: recursive
-          depth: 0
-      
-      - uses: actions/setup-node@v4.0.2
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
         with:
-          node-version: 20
-          cache: yarn
-      - run: yarn install --frozen-lockfile
+          version: 12
 
-      - name: Build
-        run: yarn docs:build
-        
-      - name: Create File
-        uses: finnp/create-file-action@2.0.0
-        env:
-          FILE_NAME: "docs/.vitepress/dist/CNAME"
-          FILE_DATA: "kb.corona.studio"
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
 
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
 
-      - name: Deploy
-        uses: peaceiris/actions-gh-pages@v3.9.3
+      - name: Build & Verify
+        run: pnpm build
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: docs/.vitepress/dist
+          publish_dir: dist

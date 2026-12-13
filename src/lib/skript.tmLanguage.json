@@ -1,0 +1,67 @@
+{
+  "name": "sk",
+  "scopeName": "source.skript",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#variables" },
+    { "include": "#numbers" },
+    { "include": "#events" },
+    { "include": "#keywords" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.number-sign.skript",
+          "match": "#.*$"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.skript",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            { "name": "constant.character.escape.skript", "match": "\"\"" },
+            { "name": "variable.other.skript", "match": "%[^%]+%" }
+          ]
+        }
+      ]
+    },
+    "variables": {
+      "patterns": [
+        {
+          "name": "variable.other.skript",
+          "match": "\\{[^}]+\\}"
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.skript",
+          "match": "\\b\\d+(?:\\.\\d+)?\\b"
+        }
+      ]
+    },
+    "events": {
+      "patterns": [
+        {
+          "name": "entity.name.function.skript",
+          "match": "^\\s*(?:on|command|function|options|variables|aliases|every)\\b[^:]*"
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.skript",
+          "match": "\\b(?:if|else|loop|while|stop|return|trigger|permission|usage|description|set|add|remove|delete|clear|send|broadcast|wait|cancel|event|true|false|and|or|is|not|contains|player|arg|arguments)\\b"
+        }
+      ]
+    }
+  }
+}

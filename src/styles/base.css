@@ -1,0 +1,123 @@
+@font-face {
+  font-family: 'ms-segoe-fluent';
+  src: url('/segoe.ttf') format('truetype');
+  font-display: swap;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 96px;
+  }
+
+  body {
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5 {
+    font-weight: 800;
+    letter-spacing: -0.04em;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:enabled,
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  code {
+    font-size: 0.875em;
+    font-family: var(--font-code);
+    overflow-wrap: anywhere;
+  }
+
+  svg {
+    flex-shrink: 0;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+.kb-glyph {
+  display: inline-block;
+  font-family: 'ms-segoe-fluent', var(--font-ui);
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1;
+  vertical-align: -0.08em;
+}
+
+.astro-code,
+.astro-code span {
+  color: var(--shiki-light);
+  background-color: transparent;
+}
+
+:root[theme-mode='dark'] .astro-code,
+:root[theme-mode='dark'] .astro-code span {
+  color: var(--shiki-dark);
+}
+
+/* Circular theme View Transition matching CSFront_Refreshed / Legacy layout */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root),
+:root[theme-mode='dark']::view-transition-new(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root),
+:root[theme-mode='dark']::view-transition-old(root) {
+  z-index: 9999;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

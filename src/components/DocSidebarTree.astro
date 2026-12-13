@@ -1,0 +1,194 @@
+---
+import { ChevronRight } from '@lucide/astro';
+import { normalizeRoute, sidebarContainsActive, type SidebarItem } from '@/lib/docs';
+
+interface Props {
+  items: SidebarItem[];
+  currentPath: string;
+  depth?: number;
+}
+
+const { items, currentPath, depth = 0 } = Astro.props;
+const currentNorm = normalizeRoute(currentPath);
+
+const isExactActive = (link?: string) => Boolean(link && normalizeRoute(link) === currentNorm);
+---
+
+<ul class:list={['kb-tree-list', depth > 0 && 'is-nested']}>
+  {
+    items.map((item) => {
+      const hasChildren = Boolean(item.items && item.items.length > 0);
+      const containsActive = sidebarContainsActive(item, currentPath);
+      const exactActive = isExactActive(item.link);
+      const defaultOpen = containsActive || item.collapsed === false;
+
+      if (hasChildren) {
+        return (
+          <li class="kb-tree-node">
+            <details
+              open={defaultOpen}
+              data-sidebar-group
+              data-default-open={String(defaultOpen)}
+              data-sidebar-label={item.text}
+            >
+              <summary class:list={['kb-tree-summary', containsActive && 'has-active']}>
+                <ChevronRight class="kb-tree-chevron size-3.5" />
+                {item.link ? (
+                  <a
+                    href={item.link}
+                    aria-current={exactActive ? 'page' : undefined}
+                    data-sidebar-item
+                    data-sidebar-label={item.text}
+                    class="kb-tree-summary-link"
+                  >
+                    <span>{item.text}</span>
+                    {item.badge && <span class="kb-wip-tag">{item.badge}</span>}
+                  </a>
+                ) : (
+                  <span class="kb-tree-summary-label">
+                    <span>{item.text}</span>
+                    {item.badge && <span class="kb-wip-tag">{item.badge}</span>}
+                  </span>
+                )}
+              </summary>
+              <Astro.self items={item.items!} currentPath={currentPath} depth={depth + 1} />
+            </details>
+          </li>
+        );
+      }
+
+      return (
+        <li class="kb-tree-node">
+          {item.link ? (
+            <a
+              href={item.link}
+              aria-current={exactActive ? 'page' : undefined}
+              data-sidebar-item
+              data-sidebar-label={item.text}
+              class:list={['kb-tree-link', depth === 0 && 'is-root']}
+            >
+              <span>{item.text}</span>
+              {item.badge && <span class="kb-wip-tag">{item.badge}</span>}
+            </a>
+          ) : (
+            <span class="kb-tree-link is-static" data-sidebar-item data-sidebar-label={item.text}>
+              <span>{item.text}</span>
+            </span>
+          )}
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .kb-tree-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .kb-tree-list.is-nested {
+    margin-left: 10px;
+    border-left: 1px solid var(--border);
+    padding-left: 8px;
+  }
+
+  .kb-tree-node {
+    margin-block: 2px;
+  }
+
+  .kb-tree-summary {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--foreground);
+    list-style: none;
+    user-select: none;
+    transition: background-color 140ms ease;
+  }
+
+  .kb-tree-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .kb-tree-summary:hover {
+    background: var(--muted);
+  }
+
+  .kb-tree-summary.has-active {
+    color: var(--primary-ink);
+  }
+
+  .kb-tree-chevron {
+    flex-shrink: 0;
+    color: var(--muted-foreground);
+    transition: transform 160ms ease;
+  }
+
+  details[open] > .kb-tree-summary .kb-tree-chevron {
+    transform: rotate(90deg);
+  }
+
+  .kb-tree-summary-link,
+  .kb-tree-summary-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .kb-tree-summary-link[aria-current='page'] {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    padding: 2px 6px;
+  }
+
+  .kb-tree-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--muted-foreground);
+    text-decoration: none;
+    transition:
+      background-color 140ms ease,
+      color 140ms ease;
+  }
+
+  .kb-tree-link.is-root {
+    font-weight: 700;
+    color: var(--foreground);
+  }
+
+  .kb-tree-link:hover {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  .kb-tree-link[aria-current='page'] {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-weight: 700;
+  }
+
+  .kb-wip-tag {
+    flex-shrink: 0;
+    border: 1px solid currentColor;
+    padding: 0 4px;
+    font: 700 9px/1.4 var(--font-code);
+    letter-spacing: 0.08em;
+    opacity: 0.8;
+  }
+</style>

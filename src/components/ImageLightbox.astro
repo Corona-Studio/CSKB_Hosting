@@ -1,0 +1,92 @@
+---
+import { X } from '@lucide/astro';
+---
+
+<div id="kb-lightbox" class="kb-lightbox" role="dialog" aria-modal="true" data-open="false" hidden>
+  <div class="kb-lightbox-backdrop" data-close-lightbox></div>
+  <div class="kb-lightbox-frame m-showcase-frame">
+    <div class="kb-lightbox-bar">
+      <span id="kb-lightbox-caption" class="m-kicker truncate">IMAGE PREVIEW</span>
+      <button
+        type="button"
+        class="kb-lightbox-close"
+        data-close-lightbox
+        aria-label="Close image preview"
+      >
+        <X class="size-4" />
+      </button>
+    </div>
+    <div class="kb-lightbox-body">
+      <img id="kb-lightbox-img" src="" alt="" />
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .kb-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 110;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: color-mix(in srgb, var(--background) 80%, transparent);
+    backdrop-filter: blur(8px);
+  }
+
+  .kb-lightbox[hidden] {
+    display: none;
+  }
+
+  .kb-lightbox-backdrop {
+    position: fixed;
+    inset: 0;
+  }
+
+  .kb-lightbox-frame {
+    position: relative;
+    z-index: 1;
+    max-width: min(1100px, 94vw);
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--card);
+    border: 1px solid var(--border);
+  }
+
+  .kb-lightbox-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--muted);
+    padding: 8px 12px;
+  }
+
+  .kb-lightbox-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--foreground);
+  }
+
+  .kb-lightbox-body {
+    overflow: auto;
+    padding: 16px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .kb-lightbox-body img {
+    max-height: calc(90vh - 84px);
+    width: auto;
+    border: 1px solid var(--border);
+  }
+</style>

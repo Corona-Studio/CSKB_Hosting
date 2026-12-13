@@ -1,0 +1,53 @@
+---
+import { ArrowUpRight } from '@lucide/astro';
+import { teamMeta, type LocaleCode } from '@/lib/docs';
+
+interface Props {
+  locale: LocaleCode;
+}
+
+const { locale } = Astro.props;
+---
+
+<section class="mt-8">
+  <div class="m-rule m-kicker">
+    <span>TEAM ROSTER / CORONA STUDIO</span>
+    <span>{String(teamMeta.members.length).padStart(2, '0')} MEMBERS</span>
+  </div>
+  <div class="grid gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
+    {
+      teamMeta.members.map((member, idx) => (
+        <a
+          href={member.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group flex flex-col justify-between bg-card p-6 no-underline transition-colors hover:bg-primary hover:text-primary-foreground"
+        >
+          <div class="flex items-start justify-between gap-4">
+            <img
+              src={member.avatar}
+              alt={member.name[locale]}
+              width="64"
+              height="64"
+              loading="lazy"
+              class="size-16 border border-border object-cover bg-muted"
+            />
+            <span class="m-kicker group-hover:text-primary-foreground">
+              [ 0{idx + 1} ]
+            </span>
+          </div>
+          <div class="mt-6">
+            <h2 class="text-xl font-extrabold tracking-tight">{member.name[locale]}</h2>
+            <p class="mt-2 text-sm text-muted-foreground group-hover:text-primary-foreground">
+              {member.role[locale]}
+            </p>
+          </div>
+          <div class="mt-6 flex items-center justify-between border-t border-border pt-3 font-mono text-xs group-hover:border-primary-foreground/30">
+            <span>@{member.id}</span>
+            <ArrowUpRight class="size-4" />
+          </div>
+        </a>
+      ))
+    }
+  </div>
+</section>

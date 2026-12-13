@@ -1,0 +1,4 @@
+/zh-cn/* /zhCN/:splat 301
+/zh-tw/* /zhTW/:splat 301
+/en/* /enUS/:splat 301
+/ru/* /ruRU/:splat 301

@@ -1,3 +1,10 @@
-# Project exclude paths
+# Dependencies & IDE
 /node_modules/
-/.idea
+/.idea/
+.DS_Store
+*.tsbuildinfo
+
+# Astro & Cloudflare build outputs
+/dist/
+/.astro/
+/.wrangler/

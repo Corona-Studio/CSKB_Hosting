@@ -1,0 +1,71 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import DocLayout from '@/components/DocLayout.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import {
+  entryIdToParams,
+  entryIdToUrl,
+  extractDocDescription,
+  extractDocTitle,
+  getLocaleConfig,
+  isLocaleCode,
+  resolveLocaleSwitches,
+  type LocaleCode,
+} from '@/lib/docs';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('docs');
+  const seen = new Map<string, string>();
+
+  return entries
+    .map((entry) => {
+      const { locale, slug } = entryIdToParams(entry.id);
+      if (!isLocaleCode(locale) || !slug) return null;
+      const routeKey = `${locale}/${slug}`;
+      if (seen.has(routeKey)) {
+        throw new Error(
+          `Duplicate route "${routeKey}" for "${entry.id}" and "${seen.get(routeKey)}"`,
+        );
+      }
+      seen.set(routeKey, entry.id);
+      return {
+        params: { locale, slug },
+        props: { entry, entries },
+      };
+    })
+    .filter((item): item is NonNullable<typeof item> => item !== null);
+}
+
+interface Props {
+  entry: CollectionEntry<'docs'>;
+  entries: CollectionEntry<'docs'>[];
+}
+
+const { entry, entries } = Astro.props;
+const locale = Astro.params.locale as LocaleCode;
+const currentPath = entryIdToUrl(entry.id);
+const localeCfg = getLocaleConfig(locale);
+const title = extractDocTitle(entry);
+const description = extractDocDescription(entry, localeCfg.description);
+const localeSwitches = resolveLocaleSwitches(currentPath, entries);
+const { Content, headings } = await render(entry);
+---
+
+<BaseLayout
+  locale={locale}
+  title={title}
+  description={description}
+  currentPath={currentPath}
+  localeSwitches={localeSwitches}
+  showReadingProgress={true}
+>
+  <DocLayout
+    entry={entry}
+    locale={locale}
+    currentPath={currentPath}
+    title={title}
+    headings={headings}
+  >
+    <Content />
+  </DocLayout>
+</BaseLayout>

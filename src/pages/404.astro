@@ -1,0 +1,66 @@
+---
+import { ArrowRight, Search } from '@lucide/astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getLocaleConfig, LOCALE_CODES } from '@/lib/docs';
+
+const localeCfg = getLocaleConfig('zhCN');
+---
+
+<BaseLayout
+  locale="zhCN"
+  title={localeCfg.ui.notFoundTitle}
+  description={localeCfg.ui.notFoundDescription}
+  currentPath="/404"
+  noindex={true}
+>
+  <section class="m-section">
+    <div class="m-container">
+      <div class="m-hero-badge m-kicker mb-8">
+        <span>[ ERR—404 ] / ROUTE NOT FOUND</span>
+      </div>
+      <h1 class="m-display">404<span class="text-primary">/</span></h1>
+      <p class="mt-6 max-w-xl text-base leading-8 text-muted-foreground">
+        {localeCfg.ui.notFoundDescription}
+      </p>
+
+      <div class="m-actions">
+        <button type="button" class="m-btn m-btn-primary" data-open-search>
+          <Search class="size-4" />
+          <span>{localeCfg.ui.searchShortcut} (⌘K)</span>
+        </button>
+        <a href="/" class="m-btn m-btn-outline">
+          <span>返回中文首页</span>
+          <ArrowRight class="size-4" />
+        </a>
+      </div>
+
+      <div class="mt-12 grid gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+        {
+          LOCALE_CODES.map((code) => {
+            const cfg = getLocaleConfig(code);
+            return (
+              <a
+                href={code === 'zhCN' ? '/' : `/${code}/`}
+                class="bg-card p-5 no-underline hover:bg-primary hover:text-primary-foreground"
+              >
+                <span class="m-kicker">{code}</span>
+                <span class="mt-2 block text-lg font-extrabold">{cfg.label}</span>
+                <span class="mt-1 block text-xs opacity-80">{cfg.siteTitle}</span>
+              </a>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var p = window.location.pathname;
+      if (/^\/(zhCN|enUS|zhTW|ruRU)\/.+\.html$/i.test(p)) {
+        var next = p.replace(/\.html$/i, '') + window.location.search + window.location.hash;
+        window.location.replace(next);
+      }
+    })();
+  </script>
+</BaseLayout>

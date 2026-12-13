@@ -1,0 +1,405 @@
+---
+import type { MarkdownHeading } from 'astro';
+import type { CollectionEntry } from 'astro:content';
+import {
+  ArrowLeft,
+  ArrowRight,
+  ChevronRight,
+  Clock,
+  ExternalLink,
+  Link2,
+  ListTree,
+  Menu,
+} from '@lucide/astro';
+import DocSidebar from '@/components/DocSidebar.astro';
+import TableOfContents from '@/components/TableOfContents.astro';
+import TeamSection from '@/components/TeamSection.astro';
+import {
+  estimateReadingStats,
+  findBreadcrumbs,
+  formatIsoDate,
+  getDocLastUpdated,
+  getLocaleConfig,
+  getNavigation,
+  getPrevNextLinks,
+  type LocaleCode,
+} from '@/lib/docs';
+
+interface Props {
+  entry: CollectionEntry<'docs'>;
+  locale: LocaleCode;
+  currentPath: string;
+  title: string;
+  headings: MarkdownHeading[];
+}
+
+const { entry, locale, currentPath, title, headings } = Astro.props;
+const localeCfg = getLocaleConfig(locale);
+const sidebar = getNavigation(locale).sidebar;
+const breadcrumbs = findBreadcrumbs(sidebar, currentPath) ?? [{ text: title }];
+const { prev, next } = getPrevNextLinks(sidebar, currentPath);
+const reading = estimateReadingStats(entry.body);
+const isWip = entry.data.status === 'wip' || reading.isEmpty;
+const updatedIso = getDocLastUpdated(entry.id);
+const updatedText = formatIsoDate(updatedIso, localeCfg.bcp47);
+const editUrl = `https://github.com/Corona-Studio/docs/edit/main/content/${entry.id}.md`;
+const tocItems = headings.filter((h) => h.depth >= 2 && h.depth <= 4);
+---
+
+<div class="kb-workbench">
+  <DocSidebar locale={locale} currentPath={currentPath} />
+
+  <div class="kb-stage">
+    <!-- Mobile Doc Toolbar -->
+    <div class="kb-mobile-bar">
+      <button type="button" class="kb-mobile-bar-btn" data-open-sidebar>
+        <Menu class="size-4" />
+        <span>{localeCfg.ui.sidebarMenu}</span>
+      </button>
+      {
+        tocItems.length > 0 && (
+          <details class="kb-mobile-toc">
+            <summary class="kb-mobile-bar-btn">
+              <ListTree class="size-4" />
+              <span>{localeCfg.ui.onThisPage}</span>
+            </summary>
+            <div class="kb-mobile-toc-panel">
+              <ul>
+                {tocItems.map((h) => (
+                  <li>
+                    <a
+                      href={`#${h.slug}`}
+                      class:list={[
+                        'block py-1.5 text-xs hover:text-primary-ink',
+                        h.depth === 3 && 'pl-3',
+                        h.depth === 4 && 'pl-6',
+                      ]}
+                    >
+                      {h.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </details>
+        )
+      }
+    </div>
+
+    <div class="kb-stage-inner">
+      <article
+        id="kb-article-body"
+        class="kb-article"
+        data-pagefind-body
+        data-pagefind-filter={`locale:${locale}`}
+      >
+        <meta data-pagefind-meta="title" content={title} />
+
+        <!-- Breadcrumb & Telemetry Bar -->
+        <div class="kb-telemetry">
+          <nav aria-label="Breadcrumb" class="kb-breadcrumbs">
+            <a href={locale === 'zhCN' ? '/' : `/${locale}/`} class="hover:text-primary-ink">
+              CSKB / {localeCfg.shortLabel}
+            </a>
+            {
+              breadcrumbs.map((crumb, idx) => (
+                <>
+                  <ChevronRight class="size-3 opacity-50" />
+                  {crumb.link && idx < breadcrumbs.length - 1 ? (
+                    <a href={crumb.link} class="hover:text-primary-ink">
+                      {crumb.text}
+                    </a>
+                  ) : (
+                    <span class="text-foreground font-bold">{crumb.text}</span>
+                  )}
+                </>
+              ))
+            }
+          </nav>
+
+          <div class="kb-telemetry-meta">
+            <span class="inline-flex items-center gap-1.5">
+              <Clock class="size-3.5 text-primary-ink" />
+              <span>~{reading.minutes} {localeCfg.ui.minRead}</span>
+            </span>
+            {updatedText && <span>{localeCfg.ui.lastUpdated}: {updatedText}</span>}
+            <button
+              type="button"
+              class="kb-inline-action"
+              data-copy-page-link
+              title={localeCfg.ui.copyLink}
+            >
+              <Link2 class="size-3.5" />
+              <span>{localeCfg.ui.copyLink}</span>
+            </button>
+          </div>
+        </div>
+
+        {
+          isWip && (
+            <aside class="kb-callout kb-callout-info mb-8" role="status">
+              <div class="kb-callout-title">
+                <span class="kb-callout-badge">WIP</span>
+                <span>{localeCfg.ui.wipTitle}</span>
+              </div>
+              <div class="kb-callout-body">
+                <p>{localeCfg.ui.wipDescription}</p>
+              </div>
+            </aside>
+          )
+        }
+
+        <div class="kb-prose">
+          <slot />
+        </div>
+
+        {entry.data.layout === 'team' && <TeamSection locale={locale} />}
+
+        <!-- Article Footer & Prev/Next Pagination -->
+        <footer class="kb-doc-footer" data-pagefind-ignore>
+          <div class="kb-doc-footer-meta">
+            <a href={editUrl} target="_blank" rel="noopener noreferrer" class="kb-edit-link">
+              <ExternalLink class="size-3.5" />
+              <span>{localeCfg.ui.editOnGithub}</span>
+            </a>
+            {
+              updatedText && (
+                <span class="m-kicker">
+                  {localeCfg.ui.lastUpdated} · {updatedText}
+                </span>
+              )
+            }
+          </div>
+
+          {
+            (prev || next) && (
+              <div class="kb-pager">
+                {prev ? (
+                  <a href={prev.link} class="kb-pager-card">
+                    <span class="m-kicker flex items-center gap-1.5">
+                      <ArrowLeft class="size-3.5" />
+                      {localeCfg.ui.prevPage}
+                    </span>
+                    <strong class="mt-2 block text-base font-extrabold tracking-tight">
+                      {prev.text}
+                    </strong>
+                  </a>
+                ) : (
+                  <div class="kb-pager-spacer" />
+                )}
+
+                {next && (
+                  <a href={next.link} class="kb-pager-card is-next">
+                    <span class="m-kicker flex items-center justify-end gap-1.5">
+                      {localeCfg.ui.nextPage}
+                      <ArrowRight class="size-3.5" />
+                    </span>
+                    <strong class="mt-2 block text-base font-extrabold tracking-tight">
+                      {next.text}
+                    </strong>
+                  </a>
+                )}
+              </div>
+            )
+          }
+        </footer>
+      </article>
+    </div>
+  </div>
+
+  <TableOfContents locale={locale} headings={headings} editUrl={editUrl} />
+</div>
+
+<style>
+  .kb-workbench {
+    display: flex;
+    min-height: calc(100svh - 72px);
+  }
+
+  .kb-stage {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .kb-stage-inner {
+    padding: 32px clamp(16px, 4vw, 56px) 64px;
+    max-width: 920px;
+    margin-inline: auto;
+  }
+
+  .kb-mobile-bar {
+    display: none;
+    position: sticky;
+    top: 72px;
+    z-index: 30;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--card);
+    padding: 8px 16px;
+  }
+
+  .kb-mobile-bar-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--border);
+    background: var(--background);
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--foreground);
+    list-style: none;
+  }
+
+  .kb-mobile-bar-btn::-webkit-details-marker {
+    display: none;
+  }
+
+  .kb-mobile-toc {
+    position: relative;
+  }
+
+  .kb-mobile-toc-panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    z-index: 40;
+    width: min(300px, 85vw);
+    max-height: 60vh;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    background: var(--popover);
+    padding: 12px;
+    box-shadow: 6px 6px 0 color-mix(in srgb, var(--foreground) 10%, transparent);
+  }
+
+  .kb-telemetry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 14px;
+  }
+
+  .kb-breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted-foreground);
+    font: 600 11px/1.5 var(--font-code);
+    letter-spacing: 0.06em;
+  }
+
+  .kb-breadcrumbs a {
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .kb-telemetry-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    color: var(--muted-foreground);
+    font: 600 11px/1.4 var(--font-code);
+  }
+
+  .kb-inline-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    padding: 3px 8px;
+    color: var(--foreground);
+    font: 600 11px/1.4 var(--font-code);
+  }
+
+  .kb-inline-action:hover {
+    border-color: var(--primary-ink);
+    background: var(--accent);
+  }
+
+  .kb-doc-footer {
+    margin-top: 56px;
+    border-top: 1px solid var(--border);
+    padding-top: 24px;
+  }
+
+  .kb-doc-footer-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .kb-edit-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--primary-ink);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .kb-edit-link:hover {
+    text-decoration: underline;
+  }
+
+  .kb-pager {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .kb-pager-card {
+    border: 1px solid var(--border);
+    background: var(--card);
+    padding: 18px 20px;
+    color: var(--foreground);
+    text-decoration: none;
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      color 180ms ease;
+  }
+
+  .kb-pager-card:hover {
+    border-color: var(--primary-ink);
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  .kb-pager-card:hover .m-kicker {
+    color: var(--primary-foreground);
+  }
+
+  .kb-pager-card.is-next {
+    text-align: right;
+  }
+
+  @media (max-width: 1023px) {
+    .kb-mobile-bar {
+      display: flex;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .kb-pager {
+      grid-template-columns: 1fr;
+    }
+
+    .kb-pager-spacer {
+      display: none;
+    }
+  }
+</style>

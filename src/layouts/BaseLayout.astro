@@ -1,0 +1,129 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import Footer from '@/components/Footer.astro';
+import Header from '@/components/Header.astro';
+import ImageLightbox from '@/components/ImageLightbox.astro';
+import SearchModal from '@/components/SearchModal.astro';
+import { getLocaleConfig, LOCALE_CODES, type LocaleCode, type LocaleSwitchTarget } from '@/lib/docs';
+import '@/styles/global.css';
+
+interface Props {
+  locale: LocaleCode;
+  title?: string;
+  description?: string;
+  currentPath: string;
+  localeSwitches?: LocaleSwitchTarget[];
+  showReadingProgress?: boolean;
+  noindex?: boolean;
+}
+
+const {
+  locale,
+  title,
+  description,
+  currentPath,
+  localeSwitches,
+  showReadingProgress = false,
+  noindex = false,
+} = Astro.props;
+
+const localeCfg = getLocaleConfig(locale);
+const fullTitle = title ? `${title} · ${localeCfg.siteTitle}` : `${localeCfg.siteTitle} · CSKB`;
+const metaDesc = description || localeCfg.description;
+const canonicalUrl = new URL(currentPath, Astro.site ?? 'https://kb.corona.studio').toString();
+
+const switches: LocaleSwitchTarget[] =
+  localeSwitches ??
+  LOCALE_CODES.map((code) => {
+    const cfg = getLocaleConfig(code);
+    return {
+      code,
+      label: cfg.label,
+      shortLabel: cfg.shortLabel,
+      href: code === 'zhCN' ? '/' : `/${code}/`,
+      hasTranslation: true,
+    };
+  });
+---
+
+<!doctype html>
+<html
+  lang={localeCfg.bcp47}
+  data-kb-locale={locale}
+  data-kb-copy={localeCfg.ui.copyCode}
+  data-kb-copied={localeCfg.ui.copied}
+  data-kb-link-copied={localeCfg.ui.linkCopied}
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={metaDesc} />
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow'} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/png" href="/img/favicon/favicon_dark.png" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    {
+      switches.map((sw) => (
+        <link
+          rel="alternate"
+          hreflang={getLocaleConfig(sw.code).bcp47}
+          href={new URL(sw.href, Astro.site ?? 'https://kb.corona.studio').toString()}
+        />
+      ))
+    }
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Corona Studio Knowledge Base" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={metaDesc} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={metaDesc} />
+
+    <script is:inline>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var dark =
+            stored === 'dark' ||
+            (stored !== 'light' &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) {
+            document.documentElement.setAttribute('theme-mode', 'dark');
+            document.documentElement.style.colorScheme = 'dark';
+          } else {
+            document.documentElement.removeAttribute('theme-mode');
+            document.documentElement.style.colorScheme = 'light';
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <ClientRouter />
+  </head>
+  <body class="flex min-h-screen flex-col">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[200] focus:bg-primary focus:px-4 focus:py-2 focus:font-bold focus:text-primary-foreground"
+    >
+      Skip to content
+    </a>
+    <Header
+      locale={locale}
+      currentPath={currentPath}
+      localeSwitches={switches}
+      showReadingProgress={showReadingProgress}
+    />
+    <main id="main-content" class="flex-1">
+      <slot />
+    </main>
+    <Footer locale={locale} />
+    <SearchModal locale={locale} />
+    <ImageLightbox />
+    <div id="kb-toast" class="m-toast" role="status" aria-live="polite" data-visible="false"></div>
+    <script>
+      import { initInteractions } from '@/scripts/interactions';
+      initInteractions();
+    </script>
+  </body>
+</html>

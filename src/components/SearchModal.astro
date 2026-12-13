@@ -1,0 +1,288 @@
+---
+import { Search, X } from '@lucide/astro';
+import { getLocaleConfig, type LocaleCode } from '@/lib/docs';
+
+interface Props {
+  locale: LocaleCode;
+}
+
+const { locale } = Astro.props;
+const localeCfg = getLocaleConfig(locale);
+---
+
+<div
+  id="kb-search-modal"
+  class="kb-search-backdrop"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="kb-search-title"
+  data-open="false"
+  data-recent-label={localeCfg.ui.searchRecent}
+  data-no-results={localeCfg.ui.searchNoResults}
+  data-empty-hint={localeCfg.ui.searchPlaceholder}
+  data-dev-fallback={localeCfg.ui.searchDevFallback}
+  hidden
+>
+  <div class="kb-search-dismiss" data-close-search></div>
+  <div class="kb-search-panel m-showcase-frame">
+    <div class="kb-search-topbar">
+      <div class="flex items-center gap-2">
+        <span class="m-amber-dot"></span>
+        <span id="kb-search-title" class="m-kicker text-primary-ink">
+          CSKB / COMMAND SEARCH
+        </span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          class="kb-scope-btn"
+          data-search-scope="current"
+          aria-pressed="true"
+        >
+          {localeCfg.ui.searchScopeCurrent}
+        </button>
+        <button
+          type="button"
+          class="kb-scope-btn"
+          data-search-scope="all"
+          aria-pressed="false"
+        >
+          {localeCfg.ui.searchScopeAll}
+        </button>
+        <button
+          type="button"
+          class="kb-search-close"
+          data-close-search
+          aria-label="Close search"
+        >
+          <X class="size-4" />
+        </button>
+      </div>
+    </div>
+
+    <div class="kb-search-input-wrap">
+      <Search class="size-5 text-primary-ink" />
+      <input
+        id="kb-search-input"
+        type="search"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder={localeCfg.ui.searchPlaceholder}
+        class="kb-search-input"
+      />
+      <kbd class="kb-esc-kbd">ESC</kbd>
+    </div>
+
+    <div id="kb-search-results" class="kb-search-results" role="region" aria-live="polite"></div>
+
+    <div class="kb-search-footer m-kicker">
+      <span>↑↓ SELECT · ↵ OPEN · ESC CLOSE</span>
+      <span>POWERED BY PAGEFIND</span>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .kb-search-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: min(10vh, 80px) 16px 24px;
+    background: color-mix(in srgb, var(--background) 70%, transparent);
+    backdrop-filter: blur(6px);
+  }
+
+  .kb-search-backdrop[hidden] {
+    display: none;
+  }
+
+  .kb-search-dismiss {
+    position: fixed;
+    inset: 0;
+  }
+
+  .kb-search-panel {
+    position: relative;
+    z-index: 1;
+    width: min(720px, 100%);
+    max-height: min(76vh, 660px);
+    display: flex;
+    flex-direction: column;
+    background: var(--card);
+    border: 1px solid var(--border);
+  }
+
+  .kb-search-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+    background: var(--muted);
+    padding: 10px 14px;
+  }
+
+  .kb-scope-btn {
+    border: 1px solid var(--border);
+    background: var(--card);
+    padding: 4px 10px;
+    font: 700 10px/1.4 var(--font-code);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+
+  .kb-scope-btn[aria-pressed='true'] {
+    border-color: var(--primary-ink);
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  .kb-search-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--foreground);
+  }
+
+  .kb-search-close:hover {
+    background: var(--accent);
+  }
+
+  .kb-search-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px;
+  }
+
+  .kb-search-input {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--foreground);
+    font-size: 16px;
+    font-weight: 600;
+    outline: none;
+  }
+
+  .kb-search-input::placeholder {
+    color: var(--muted-foreground);
+    font-weight: 400;
+  }
+
+  .kb-esc-kbd {
+    border: 1px solid var(--border);
+    background: var(--muted);
+    padding: 2px 6px;
+    font: 700 10px/1.3 var(--font-code);
+    color: var(--muted-foreground);
+  }
+
+  .kb-search-results {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+  }
+
+  .kb-search-empty {
+    padding: 36px 20px;
+    text-align: center;
+    color: var(--muted-foreground);
+    font-size: 13.5px;
+  }
+
+  .kb-search-mode-note {
+    padding: 4px 10px 8px;
+    color: var(--primary-ink);
+  }
+
+  .kb-search-recent {
+    padding: 12px;
+  }
+
+  .kb-recent-chip {
+    border: 1px solid var(--border);
+    background: var(--muted);
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--foreground);
+  }
+
+  .kb-recent-chip:hover {
+    border-color: var(--primary-ink);
+    background: var(--accent);
+  }
+
+  .kb-search-hit {
+    display: block;
+    border: 1px solid transparent;
+    border-bottom: 1px solid var(--border);
+    padding: 12px 14px;
+    color: var(--foreground);
+    text-decoration: none;
+  }
+
+  .kb-search-hit:last-child {
+    border-bottom-color: transparent;
+  }
+
+  .kb-search-hit[data-active='true'],
+  .kb-search-hit:hover {
+    border-color: var(--primary-ink);
+    background: var(--accent);
+  }
+
+  .kb-search-hit-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .kb-search-hit-locale {
+    background: var(--foreground);
+    color: var(--background);
+    padding: 1px 6px;
+    font: 700 10px/1.3 var(--font-code);
+  }
+
+  .kb-search-hit-title {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .kb-search-hit-excerpt {
+    margin-top: 4px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--muted-foreground);
+  }
+
+  .kb-search-hit-excerpt mark {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    padding: 0 2px;
+  }
+
+  .kb-search-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    border-top: 1px solid var(--border);
+    background: var(--muted);
+    padding: 8px 14px;
+    font-size: 10px;
+  }
+</style>

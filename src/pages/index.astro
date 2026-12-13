@@ -1,0 +1,31 @@
+---
+import { getCollection } from 'astro:content';
+import HomePage from '@/components/HomePage.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getLocaleConfig, LOCALE_CODES } from '@/lib/docs';
+
+const allDocs = await getCollection('docs');
+const locale = 'zhCN' as const;
+const localeCfg = getLocaleConfig(locale);
+const totalLocaleDocs = allDocs.filter((d) => d.id.startsWith(`${locale}/`)).length;
+
+const localeSwitches = LOCALE_CODES.map((code) => {
+  const cfg = getLocaleConfig(code);
+  return {
+    code,
+    label: cfg.label,
+    shortLabel: cfg.shortLabel,
+    href: code === 'zhCN' ? '/' : `/${code}/`,
+    hasTranslation: true,
+  };
+});
+---
+
+<BaseLayout
+  locale={locale}
+  description={localeCfg.description}
+  currentPath="/"
+  localeSwitches={localeSwitches}
+>
+  <HomePage locale={locale} totalLocaleDocs={totalLocaleDocs} />
+</BaseLayout>

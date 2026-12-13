@@ -1,0 +1,168 @@
+---
+import type { MarkdownHeading } from 'astro';
+import { ArrowUp, ExternalLink, Link2 } from '@lucide/astro';
+import { getLocaleConfig, type LocaleCode } from '@/lib/docs';
+
+interface Props {
+  locale: LocaleCode;
+  headings: MarkdownHeading[];
+  editUrl: string;
+}
+
+const { locale, headings, editUrl } = Astro.props;
+const localeCfg = getLocaleConfig(locale);
+const tocItems = headings.filter((h) => h.depth >= 2 && h.depth <= 4);
+---
+
+<aside class="kb-toc-rail" aria-label={localeCfg.ui.onThisPage}>
+  <div class="kb-toc-sticky">
+    <div class="flex items-center justify-between gap-2 border-b border-border pb-3">
+      <span class="m-kicker text-primary-ink">{localeCfg.ui.onThisPage}</span>
+      <span class="m-amber-dot" aria-hidden="true"></span>
+    </div>
+
+    {
+      tocItems.length > 0 && (
+        <nav class="kb-toc-nav" aria-label={localeCfg.ui.onThisPage}>
+          <ul>
+            {tocItems.map((h) => (
+              <li>
+                <a
+                  href={`#${h.slug}`}
+                  data-toc-link
+                  data-depth={h.depth}
+                  data-active="false"
+                  class:list={['kb-toc-link', h.depth === 3 && 'depth-3', h.depth === 4 && 'depth-4']}
+                >
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
+
+    <div class="kb-toc-actions">
+      <button type="button" class="kb-toc-btn" data-back-to-top>
+        <ArrowUp class="size-3.5" />
+        <span>{localeCfg.ui.backToTop}</span>
+      </button>
+      <button type="button" class="kb-toc-btn" data-copy-page-link>
+        <Link2 class="size-3.5" />
+        <span>{localeCfg.ui.copyLink}</span>
+      </button>
+      <a
+        href={editUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="kb-toc-btn"
+      >
+        <ExternalLink class="size-3.5" />
+        <span>{localeCfg.ui.editOnGithub}</span>
+      </a>
+    </div>
+  </div>
+</aside>
+
+<style>
+  .kb-toc-rail {
+    width: 244px;
+    flex-shrink: 0;
+    padding: 28px 20px 28px 0;
+  }
+
+  .kb-toc-sticky {
+    position: sticky;
+    top: 96px;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100svh - 120px);
+  }
+
+  .kb-toc-nav {
+    overflow-y: auto;
+    margin-block: 12px 16px;
+    padding-right: 4px;
+  }
+
+  .kb-toc-nav ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-left: 1px solid var(--border);
+  }
+
+  .kb-toc-link {
+    display: block;
+    border-left: 2px solid transparent;
+    margin-left: -1px;
+    padding: 5px 10px 5px 12px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--muted-foreground);
+    text-decoration: none;
+    transition:
+      color 140ms ease,
+      border-color 140ms ease,
+      background-color 140ms ease;
+  }
+
+  .kb-toc-link.depth-3 {
+    padding-left: 22px;
+    font-size: 12px;
+  }
+
+  .kb-toc-link.depth-4 {
+    padding-left: 32px;
+    font-size: 11.5px;
+  }
+
+  .kb-toc-link:hover {
+    color: var(--foreground);
+  }
+
+  .kb-toc-link[data-active='true'] {
+    border-left-color: var(--primary);
+    background: color-mix(in srgb, var(--accent) 45%, transparent);
+    color: var(--foreground);
+    font-weight: 700;
+  }
+
+  .kb-toc-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+  }
+
+  .kb-toc-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    padding: 7px 10px;
+    color: var(--muted-foreground);
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+      background-color 140ms ease,
+      color 140ms ease,
+      border-color 140ms ease;
+  }
+
+  .kb-toc-btn:hover {
+    border-color: var(--primary-ink);
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  @media (max-width: 1279px) {
+    .kb-toc-rail {
+      display: none;
+    }
+  }
+</style>

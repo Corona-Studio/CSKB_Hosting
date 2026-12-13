@@ -1,18 +1,50 @@
 {
-  "name": "cs_knowledge_base",
-  "version": "1.0.0",
-  "main": "index.js",
+  "name": "cskb-hosting",
+  "version": "2.0.0",
+  "private": true,
   "license": "MIT",
-  "scripts": {
-    "docs:dev": "vitepress dev docs",
-    "docs:build": "vitepress build docs",
-    "docs:serve": "vitepress serve docs"
-  },
   "type": "module",
-  "devDependencies": {
-    "vitepress": "^1.6.4"
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build --force && pagefind --site dist",
+    "preview": "astro preview",
+    "docs:dev": "astro dev",
+    "docs:build": "astro build --force && pagefind --site dist",
+    "docs:serve": "astro preview",
+    "cf:dev": "wrangler pages dev dist",
+    "cf:deploy": "wrangler pages deploy dist",
+    "typecheck": "astro sync && tsc --noEmit",
+    "lint": "oxlint --type-aware --deny-warnings",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check .",
+    "test": "vitest run",
+    "quality": "pnpm format:check && pnpm typecheck && pnpm lint && pnpm test && pnpm build"
   },
   "dependencies": {
-    "vitepress-plugin-llms": "^1.10.0"
-  }
+    "@astrojs/markdown-remark": "^7.4.0",
+    "@astrojs/sitemap": "^3.7.8",
+    "@lucide/astro": "^1.91.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.1",
+    "github-slugger": "^2.0.0",
+    "tailwindcss": "^4.3.5",
+    "three": "^0.187.0",
+    "unist-util-visit": "^5.2.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.187.0",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
+    "oxlint-tsgolint": "^7.0.2009",
+    "pagefind": "^1.6.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.173.1"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "packageManager": "pnpm@12.16.1"
 }

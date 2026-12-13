@@ -1,0 +1,550 @@
+---
+import {
+  ArrowUpRight,
+  Check,
+  ChevronDown,
+  Globe,
+  Menu,
+  Monitor,
+  Moon,
+  Search,
+  Sun,
+} from '@lucide/astro';
+import ProgressiveBlur from '@/components/ProgressiveBlur.astro';
+import {
+  getLocaleConfig,
+  getNavigation,
+  normalizeRoute,
+  type LocaleCode,
+  type LocaleSwitchTarget,
+} from '@/lib/docs';
+
+interface Props {
+  locale: LocaleCode;
+  currentPath: string;
+  localeSwitches: LocaleSwitchTarget[];
+  showReadingProgress?: boolean;
+}
+
+const { locale, currentPath, localeSwitches, showReadingProgress = false } = Astro.props;
+const localeCfg = getLocaleConfig(locale);
+const nav = getNavigation(locale).nav;
+const currentNorm = normalizeRoute(currentPath);
+
+const isLinkActive = (href?: string) => {
+  if (!href || href.startsWith('http')) return false;
+  const hrefNorm = normalizeRoute(href);
+  return currentNorm === hrefNorm || currentNorm.startsWith(`${hrefNorm}/`);
+};
+
+const localeHome = locale === 'zhCN' ? '/' : `/${locale}/`;
+---
+
+<header class="kb-header">
+  <ProgressiveBlur class="kb-header-blur" />
+  <div class="kb-header-inner">
+    <a href={localeHome} aria-label={localeCfg.ui.homeAriaLabel} class="kb-brand group">
+      <img
+        src="/assets/logo.png"
+        alt="Corona Studio"
+        width="1235"
+        height="345"
+        class="block h-auto w-[124px] object-contain invert transition-opacity group-hover:opacity-80 motion-reduce:transition-none sm:w-[164px] dark:invert-0"
+      />
+      <span class="kb-brand-tag">/ KB</span>
+    </a>
+
+    <nav aria-label={localeCfg.ui.mainNavigation} class="kb-nav">
+      {
+        nav.map((item) =>
+          item.items && item.items.length > 0 ? (
+            <div class="kb-dropdown" data-dropdown data-open="false">
+              <button
+                type="button"
+                class="kb-nav-link"
+                data-dropdown-trigger
+                aria-expanded="false"
+                aria-haspopup="menu"
+              >
+                <span>{item.text}</span>
+                <ChevronDown class="size-3.5 opacity-70" />
+              </button>
+              <div class="kb-dropdown-menu" data-dropdown-menu role="menu" hidden>
+                {item.items.map((sub, subIndex) => (
+                  <a
+                    href={sub.link}
+                    role="menuitem"
+                    aria-current={isLinkActive(sub.link) ? 'page' : undefined}
+                    class="kb-dropdown-item"
+                  >
+                    <span class="kb-item-num">0{subIndex + 1}</span>
+                    <span>{sub.text}</span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <a
+              href={item.link}
+              aria-current={isLinkActive(item.link) ? 'page' : undefined}
+              class="kb-nav-link"
+            >
+              <span>{item.text}</span>
+            </a>
+          ),
+        )
+      }
+      <a
+        href="https://corona.studio"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="kb-nav-link"
+      >
+        <span>CORONA.STUDIO</span>
+        <ArrowUpRight class="size-3 opacity-70" />
+      </a>
+    </nav>
+
+    <div class="kb-tools">
+      <button
+        type="button"
+        class="kb-search-trigger"
+        data-open-search
+        aria-label={localeCfg.ui.searchShortcut}
+      >
+        <Search class="size-4" />
+        <span class="hidden md:inline">{localeCfg.ui.searchShortcut}</span>
+        <kbd class="kb-kbd hidden md:inline-flex">⌘K</kbd>
+      </button>
+
+      <div class="kb-dropdown" data-dropdown data-open="false">
+        <button
+          type="button"
+          class="kb-tool"
+          data-dropdown-trigger
+          aria-expanded="false"
+          aria-haspopup="menu"
+          aria-label={localeCfg.ui.themeSettings}
+          title={localeCfg.ui.themeSettings}
+        >
+          <span data-theme-icon="light" hidden>
+            <Sun class="size-4" />
+          </span>
+          <span data-theme-icon="dark" hidden>
+            <Moon class="size-4" />
+          </span>
+          <span data-theme-icon="system">
+            <Monitor class="size-4" />
+          </span>
+        </button>
+        <div class="kb-dropdown-menu kb-dropdown-right" data-dropdown-menu role="menu" hidden>
+          <button
+            type="button"
+            role="menuitemradio"
+            aria-checked="false"
+            class="kb-dropdown-item"
+            data-set-theme="light"
+          >
+            <Sun class="size-3.5" />
+            <span>{localeCfg.ui.themeLight}</span>
+            <Check class="kb-check-mark ml-auto size-3.5" />
+          </button>
+          <button
+            type="button"
+            role="menuitemradio"
+            aria-checked="false"
+            class="kb-dropdown-item"
+            data-set-theme="dark"
+          >
+            <Moon class="size-3.5" />
+            <span>{localeCfg.ui.themeDark}</span>
+            <Check class="kb-check-mark ml-auto size-3.5" />
+          </button>
+          <button
+            type="button"
+            role="menuitemradio"
+            aria-checked="false"
+            class="kb-dropdown-item"
+            data-set-theme="system"
+          >
+            <Monitor class="size-3.5" />
+            <span>{localeCfg.ui.themeSystem}</span>
+            <Check class="kb-check-mark ml-auto size-3.5" />
+          </button>
+        </div>
+      </div>
+
+      <div class="kb-dropdown" data-dropdown data-open="false">
+        <button
+          type="button"
+          class="kb-tool kb-lang-trigger"
+          data-dropdown-trigger
+          aria-expanded="false"
+          aria-haspopup="menu"
+          aria-label={localeCfg.ui.languageSettings}
+          title={localeCfg.ui.languageSettings}
+        >
+          <Globe class="size-4" />
+          <span class="hidden text-[11px] font-bold sm:inline">{localeCfg.shortLabel}</span>
+        </button>
+        <div class="kb-dropdown-menu kb-dropdown-right w-56" data-dropdown-menu role="menu" hidden>
+          {
+            localeSwitches.map((target) => (
+              <a
+                href={target.href}
+                role="menuitem"
+                aria-current={target.code === locale ? 'true' : undefined}
+                class="kb-dropdown-item"
+              >
+                <span class="kb-item-num">{target.shortLabel}</span>
+                <span>{target.label}</span>
+                {!target.hasTranslation && (
+                  <span class="ml-auto font-mono text-[10px] text-muted-foreground">HOME</span>
+                )}
+                {target.code === locale && <Check class="ml-auto size-3.5 text-primary-ink" />}
+              </a>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="kb-dropdown kb-mobile-menu" data-dropdown data-open="false">
+        <button
+          type="button"
+          class="kb-tool"
+          data-dropdown-trigger
+          aria-expanded="false"
+          aria-haspopup="menu"
+          aria-label={localeCfg.ui.mainNavigation}
+        >
+          <Menu class="size-4" />
+        </button>
+        <div class="kb-dropdown-menu kb-dropdown-right w-64" data-dropdown-menu role="menu" hidden>
+          {
+            nav.map((item, idx) =>
+              item.items && item.items.length > 0 ? (
+                <div class="border-b border-border py-1.5 last:border-b-0">
+                  <div class="m-kicker px-3 py-1">
+                    0{idx + 1} / {item.text}
+                  </div>
+                  {item.items.map((sub) => (
+                    <a
+                      href={sub.link}
+                      role="menuitem"
+                      aria-current={isLinkActive(sub.link) ? 'page' : undefined}
+                      class="kb-dropdown-item pl-6"
+                    >
+                      <span>{sub.text}</span>
+                    </a>
+                  ))}
+                </div>
+              ) : (
+                <a
+                  href={item.link}
+                  role="menuitem"
+                  aria-current={isLinkActive(item.link) ? 'page' : undefined}
+                  class="kb-dropdown-item"
+                >
+                  <span class="kb-item-num">0{idx + 1}</span>
+                  <span>{item.text}</span>
+                </a>
+              ),
+            )
+          }
+          <a
+            href="https://corona.studio"
+            target="_blank"
+            rel="noopener noreferrer"
+            role="menuitem"
+            class="kb-dropdown-item"
+          >
+            <span class="kb-item-num">EX</span>
+            <span>CORONA.STUDIO</span>
+            <ArrowUpRight class="ml-auto size-3.5" />
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {showReadingProgress && <div id="kb-reading-progress" class="kb-reading-progress" aria-hidden="true" />}
+</header>
+
+<style>
+  .kb-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    border-bottom: 1px solid var(--border);
+    background: color-mix(in srgb, var(--background) 86%, transparent);
+    height: 72px;
+  }
+
+  .kb-header :global(.kb-header-blur) {
+    bottom: -26px;
+  }
+
+  .kb-header-inner {
+    display: grid;
+    position: relative;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 20px;
+    z-index: 1;
+    padding-inline: 28px;
+    width: 100%;
+    height: 100%;
+  }
+
+  .kb-brand {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 10px;
+    justify-self: start;
+    height: 52px;
+    text-decoration: none;
+  }
+
+  .kb-brand-tag {
+    border: 1px solid var(--border);
+    background: var(--card);
+    padding: 2px 7px;
+    color: var(--primary-ink);
+    font: 700 10px/1.3 var(--font-code);
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+
+  .kb-nav {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .kb-nav-link {
+    display: inline-flex;
+    position: relative;
+    align-items: center;
+    gap: 5px;
+    transition:
+      background 160ms,
+      color 160ms;
+    padding-inline: 12px;
+    height: 40px;
+    color: var(--muted-foreground);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+
+  .kb-nav-link::after {
+    position: absolute;
+    right: 12px;
+    bottom: 0;
+    left: 12px;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 160ms;
+    background: var(--primary);
+    height: 2px;
+    content: '';
+  }
+
+  .kb-nav-link:hover,
+  .kb-nav-link[aria-current='page'] {
+    background: var(--muted);
+    color: var(--foreground);
+  }
+
+  .kb-nav-link:hover::after,
+  .kb-nav-link:focus-visible::after,
+  .kb-nav-link[aria-current='page']::after {
+    transform: scaleX(1);
+  }
+
+  .kb-tools {
+    display: flex;
+    align-items: center;
+    justify-self: end;
+    gap: 6px;
+    border-left: 1px solid var(--border);
+    padding-left: 16px;
+  }
+
+  .kb-search-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    padding: 0 10px;
+    height: 36px;
+    color: var(--muted-foreground);
+    font-size: 12px;
+    font-weight: 600;
+    transition:
+      border-color 150ms,
+      background 150ms,
+      color 150ms;
+  }
+
+  .kb-search-trigger:hover {
+    border-color: var(--primary-ink);
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  .kb-kbd {
+    align-items: center;
+    border: 1px solid var(--border);
+    background: var(--muted);
+    padding: 1px 5px;
+    font: 700 10px/1.3 var(--font-code);
+    color: var(--foreground);
+  }
+
+  .kb-tool {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    transition:
+      background 160ms,
+      color 160ms;
+    padding: 0;
+    min-width: 36px;
+    height: 36px;
+    color: var(--muted-foreground);
+  }
+
+  .kb-lang-trigger {
+    padding-inline: 8px;
+  }
+
+  .kb-tool:hover,
+  .kb-dropdown[data-open='true'] > .kb-tool {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  .kb-dropdown {
+    position: relative;
+  }
+
+  .kb-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 70;
+    min-width: 196px;
+    border: 1px solid var(--border);
+    background: var(--popover);
+    color: var(--popover-foreground);
+    padding: 6px;
+    box-shadow: 6px 6px 0 color-mix(in srgb, var(--foreground) 10%, transparent);
+  }
+
+  .kb-dropdown-right {
+    right: 0;
+    left: auto;
+  }
+
+  .kb-dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 10px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--foreground);
+    text-decoration: none;
+    transition:
+      background 140ms,
+      color 140ms;
+  }
+
+  .kb-dropdown-item:hover,
+  .kb-dropdown-item[aria-current='page'],
+  .kb-dropdown-item[aria-current='true'],
+  .kb-dropdown-item[data-active='true'] {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  .kb-dropdown-item[aria-current='page'] {
+    box-shadow: inset 2px 0 var(--primary);
+  }
+
+  .kb-check-mark {
+    opacity: 0;
+    color: var(--primary-ink);
+  }
+
+  .kb-dropdown-item[data-active='true'] .kb-check-mark {
+    opacity: 1;
+  }
+
+  .kb-item-num {
+    color: var(--muted-foreground);
+    font: 700 10px/1 var(--font-code);
+  }
+
+  .kb-mobile-menu {
+    display: none;
+  }
+
+  .kb-reading-progress {
+    position: absolute;
+    right: 0;
+    bottom: -1px;
+    left: 0;
+    z-index: 2;
+    height: 2px;
+    background: var(--primary);
+    transform: scaleX(0);
+    transform-origin: left;
+    pointer-events: none;
+  }
+
+  @media (max-width: 1099px) {
+    .kb-header-inner {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .kb-nav {
+      display: none;
+    }
+
+    .kb-mobile-menu {
+      display: block;
+    }
+
+    .kb-tools {
+      border-left: 0;
+      padding-left: 0;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .kb-header-inner {
+      gap: 10px;
+      padding-inline: 16px;
+    }
+
+    .kb-brand-tag {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .kb-header {
+      background: var(--background);
+    }
+  }
+</style>

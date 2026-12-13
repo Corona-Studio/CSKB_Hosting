@@ -1,0 +1,61 @@
+---
+import { getLocaleConfig, type LocaleCode } from '@/lib/docs';
+
+interface Props {
+  locale: LocaleCode;
+}
+
+const { locale } = Astro.props;
+const localeCfg = getLocaleConfig(locale);
+const copyrightYear = new Date().getFullYear();
+const homeHref = locale === 'zhCN' ? '/' : `/${locale}/`;
+---
+
+<footer class="border-t border-border bg-card">
+  <div class="m-container py-10">
+    <div class="flex flex-wrap items-center justify-between gap-6">
+      <a href={homeHref} class="text-2xl font-black tracking-tighter sm:text-3xl">
+        CORONA STUDIO <span class="text-primary">/</span> KB
+      </a>
+      <div class="flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs">
+        <a href="/sitemap" class="hover:text-primary-ink">SITEMAP</a>
+        <a href="/llms.txt" class="hover:text-primary-ink">LLMS.TXT</a>
+        <a
+          href="https://corona.studio"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hover:text-primary-ink"
+        >
+          CORONA.STUDIO ↗
+        </a>
+        <a
+          href="https://github.com/Corona-Studio/docs"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hover:text-primary-ink"
+        >
+          DOCS REPO ↗
+        </a>
+        <a
+          href="https://csss.vot.moe"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hover:text-primary-ink"
+        >
+          SERVICE STATUS ↗
+        </a>
+      </div>
+    </div>
+    <div class="m-rule m-kicker mt-8 mb-0 flex-wrap">
+      <span>2016—{copyrightYear} © CORONA STUDIO · {localeCfg.ui.footerLicense}</span>
+      <a
+        href="https://github.com/Corona-Studio/docs/blob/main/LICENSE"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="hover:text-primary-ink"
+      >
+        MIT LICENSE ↗
+      </a>
+    </div>
+  </div>
+</footer>

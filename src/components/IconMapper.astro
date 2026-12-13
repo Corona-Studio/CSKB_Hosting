@@ -1,0 +1,54 @@
+---
+import {
+  Blocks,
+  BookOpen,
+  Cat,
+  Code2,
+  Compass,
+  FileText,
+  HelpCircle,
+  Puzzle,
+  RefreshCw,
+  Rocket,
+  Server,
+  ShieldCheck,
+  Wrench,
+} from '@lucide/astro';
+
+interface Props {
+  name?: string;
+  class?: string;
+}
+
+const { name = 'book-open', class: className = 'size-5' } = Astro.props;
+---
+
+{
+  name === 'cat' ? (
+    <Cat class={className} />
+  ) : name === 'blocks' ? (
+    <Blocks class={className} />
+  ) : name === 'rocket' ? (
+    <Rocket class={className} />
+  ) : name === 'server' ? (
+    <Server class={className} />
+  ) : name === 'code-2' ? (
+    <Code2 class={className} />
+  ) : name === 'shield-check' ? (
+    <ShieldCheck class={className} />
+  ) : name === 'help-circle' ? (
+    <HelpCircle class={className} />
+  ) : name === 'puzzle' ? (
+    <Puzzle class={className} />
+  ) : name === 'compass' ? (
+    <Compass class={className} />
+  ) : name === 'wrench' ? (
+    <Wrench class={className} />
+  ) : name === 'refresh-cw' ? (
+    <RefreshCw class={className} />
+  ) : name === 'book-open' ? (
+    <BookOpen class={className} />
+  ) : (
+    <FileText class={className} />
+  )
+}

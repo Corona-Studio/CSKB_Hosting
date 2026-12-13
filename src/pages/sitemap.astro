@@ -1,0 +1,106 @@
+---
+import { getCollection } from 'astro:content';
+import { ArrowUpRight } from '@lucide/astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import {
+  entryIdToUrl,
+  extractDocTitle,
+  getLocaleConfig,
+  LOCALE_CODES,
+} from '@/lib/docs';
+
+const entries = await getCollection('docs');
+
+const groups = LOCALE_CODES.map((code) => {
+  const cfg = getLocaleConfig(code);
+  const docs = entries
+    .filter((e) => e.id.startsWith(`${code}/`))
+    .map((e) => ({
+      title: extractDocTitle(e),
+      url: entryIdToUrl(e.id),
+      id: e.id,
+    }))
+    .toSorted((a, b) => a.url.localeCompare(b.url));
+  return { code, label: cfg.label, shortLabel: cfg.shortLabel, docs };
+});
+---
+
+<BaseLayout
+  locale="zhCN"
+  title="站点导航"
+  description="日冕知识库全语言页面目录、XML 站点地图与机器可读索引。"
+  currentPath="/sitemap"
+  noindex={true}
+>
+  <section class="m-section">
+    <div class="m-container">
+      <div class="m-rule m-kicker m-heading-rule">
+        <span class="m-heading-code">CSKB / DIRECTORY</span>
+        <span>{entries.length} DOCUMENTS</span>
+      </div>
+      <h1>站点导航 · Sitemap</h1>
+      <p class="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">
+        日冕知识库全语言静态文档目录与机器可读索引入口。
+      </p>
+
+      <div class="mt-10 grid gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+        <a href="/sitemap-index.xml" class="bg-card p-5 hover:bg-primary hover:text-primary-foreground">
+          <span class="m-kicker">XML</span>
+          <span class="mt-2 flex items-center justify-between font-bold">
+            sitemap-index.xml
+            <ArrowUpRight class="size-4" />
+          </span>
+        </a>
+        <a href="/llms.txt" class="bg-card p-5 hover:bg-primary hover:text-primary-foreground">
+          <span class="m-kicker">AI INDEX</span>
+          <span class="mt-2 flex items-center justify-between font-bold">
+            llms.txt
+            <ArrowUpRight class="size-4" />
+          </span>
+        </a>
+        <a href="/llms-full.txt" class="bg-card p-5 hover:bg-primary hover:text-primary-foreground">
+          <span class="m-kicker">FULL CORPUS</span>
+          <span class="mt-2 flex items-center justify-between font-bold">
+            llms-full.txt
+            <ArrowUpRight class="size-4" />
+          </span>
+        </a>
+        <a href="/index.json" class="bg-card p-5 hover:bg-primary hover:text-primary-foreground">
+          <span class="m-kicker">JSON</span>
+          <span class="mt-2 flex items-center justify-between font-bold">
+            index.json
+            <ArrowUpRight class="size-4" />
+          </span>
+        </a>
+      </div>
+
+      <div class="mt-12 space-y-12">
+        {
+          groups.map((g) => (
+            <section>
+              <div class="m-rule m-kicker">
+                <span>
+                  {g.code} · {g.label}
+                </span>
+                <span>{g.docs.length} PAGES</span>
+              </div>
+              <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {g.docs.map((doc) => (
+                  <a
+                    href={doc.url}
+                    class="border border-border bg-card px-4 py-3 text-sm transition-colors hover:border-primary-ink hover:bg-accent"
+                  >
+                    <span class="block font-bold">{doc.title}</span>
+                    <span class="mt-1 block truncate font-mono text-[11px] text-muted-foreground">
+                      {doc.url}
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </section>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
