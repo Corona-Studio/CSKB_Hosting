@@ -1,4 +1,5 @@
 import { mountArchiveGrid } from './archive-grid-bg';
+import { initNavigationProgress } from './nav-progress';
 import { initSearchModal } from './search';
 
 type ThemePreference = 'light' | 'dark' | 'system';
@@ -68,16 +69,24 @@ async function setThemeWithTransition(
   const transition = document.startViewTransition(() => {
     applyThemeFromPreference(pref);
   });
-  await transition.ready;
 
-  document.documentElement.animate(
-    { clipPath: willDark ? clipPath.toReversed() : clipPath },
-    {
-      duration: 300,
-      easing: 'ease-in',
-      pseudoElement: `::view-transition-${willDark ? 'old' : 'new'}(root)`,
-    },
-  );
+  document.documentElement.dataset.themeTransitioning = 'true';
+  try {
+    await transition.ready;
+
+    document.documentElement.animate(
+      { clipPath: willDark ? clipPath.toReversed() : clipPath },
+      {
+        duration: 300,
+        easing: 'ease-in',
+        pseudoElement: `::view-transition-${willDark ? 'old' : 'new'}(root)`,
+      },
+    );
+
+    await transition.finished;
+  } finally {
+    delete document.documentElement.dataset.themeTransitioning;
+  }
 }
 
 function showToast(message: string): void {
@@ -544,6 +553,7 @@ function handlePageLoad(): void {
 export function initInteractions(): void {
   if (interactionsRegistered) return;
   interactionsRegistered = true;
+  initNavigationProgress();
   document.addEventListener('astro:page-load', handlePageLoad);
   document.addEventListener('astro:before-swap', () => {
     bootedCurrentPage = false;

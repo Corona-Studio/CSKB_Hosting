@@ -261,6 +261,190 @@
     opacity: 1;
     transform: translateY(0);
   }
+
+  /* Page navigation progress bar & floating HUD pill */
+  .kb-nav-progress {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 120;
+    pointer-events: none;
+    view-transition-name: kb-nav-progress;
+  }
+
+  .kb-nav-track {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 3px;
+    background: color-mix(in srgb, var(--primary) 14%, transparent);
+    opacity: 0;
+    overflow: hidden;
+  }
+
+  .kb-nav-bar {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: var(--primary);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--primary) 65%, transparent);
+    transform: scaleX(0);
+    transform-origin: left;
+    will-change: transform;
+  }
+
+  .kb-nav-bar::after {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 18px;
+    background: var(--signal);
+    content: '';
+  }
+
+  .kb-nav-progress[data-state='loading'] .kb-nav-track {
+    opacity: 1;
+  }
+
+  .kb-nav-progress[data-state='loading'] .kb-nav-bar {
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .kb-nav-progress[data-state='finishing'] .kb-nav-track {
+    opacity: 1;
+  }
+
+  .kb-nav-progress[data-state='finishing'] .kb-nav-bar {
+    transition: transform 130ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .kb-nav-progress[data-state='fading'] .kb-nav-track {
+    opacity: 0;
+    transition: opacity 220ms ease;
+  }
+
+  .kb-nav-progress[data-state='idle'] .kb-nav-track {
+    opacity: 0;
+    transition: none;
+  }
+
+  .kb-nav-progress[data-state='idle'] .kb-nav-bar {
+    transition: none;
+    transform: scaleX(0);
+  }
+
+  .kb-nav-pill {
+    position: fixed;
+    top: 84px;
+    right: 24px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: min(360px, calc(100vw - 32px));
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--primary);
+    background: color-mix(in srgb, var(--card) 94%, transparent);
+    backdrop-filter: blur(8px);
+    padding: 7px 12px;
+    color: var(--foreground);
+    box-shadow: 4px 4px 0 color-mix(in srgb, var(--foreground) 12%, transparent);
+    font: 600 11px/1.2 var(--font-code);
+    letter-spacing: 0.08em;
+    opacity: 0;
+    transform: translateY(-6px);
+    pointer-events: none;
+    transition:
+      opacity 160ms ease,
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .kb-nav-pill[data-visible='true'] {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .kb-nav-spinner {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  .kb-nav-spinner > span {
+    width: 3px;
+    height: 10px;
+    background: var(--primary);
+    animation: kb-nav-pulse 720ms steps(2, end) infinite;
+  }
+
+  .kb-nav-spinner > span:nth-child(2) {
+    background: var(--signal);
+    animation-delay: 140ms;
+  }
+
+  .kb-nav-spinner > span:nth-child(3) {
+    animation-delay: 280ms;
+  }
+
+  .kb-nav-label {
+    flex-shrink: 0;
+    color: var(--primary-ink);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .kb-nav-sep {
+    flex-shrink: 0;
+    color: var(--border);
+  }
+
+  .kb-nav-route {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--muted-foreground);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+
+  .kb-nav-percent {
+    flex-shrink: 0;
+    margin-left: 2px;
+    color: var(--foreground);
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-nav-pending='true'] {
+    opacity: 0.72;
+    cursor: progress;
+  }
+
+  html[data-navigating-slow='true'] #main-content {
+    opacity: 0.72;
+    transition: opacity 180ms ease;
+  }
+}
+
+@keyframes kb-nav-pulse {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scaleY(0.55);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kb-nav-spinner > span {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -307,5 +491,10 @@
 
   .m-showcase-frame {
     box-shadow: 4px 4px 0 color-mix(in srgb, var(--foreground) 6%, transparent);
+  }
+
+  .kb-nav-pill {
+    top: 80px;
+    right: 16px;
   }
 }

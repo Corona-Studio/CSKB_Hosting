@@ -91,26 +91,69 @@
   color: var(--shiki-dark);
 }
 
+/* Subtle default page transition cross-fade */
+@keyframes kb-page-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes kb-page-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+:root:not([data-theme-transitioning='true'])::view-transition-old(root) {
+  animation: 130ms cubic-bezier(0.22, 1, 0.36, 1) both kb-page-out;
+}
+
+:root:not([data-theme-transitioning='true'])::view-transition-new(root) {
+  animation: 180ms cubic-bezier(0.22, 1, 0.36, 1) both kb-page-in;
+}
+
+/* Keep the persistent navigation indicator pinned above View Transition snapshots */
+::view-transition-group(kb-nav-progress) {
+  z-index: 10000;
+  animation: none;
+}
+
+::view-transition-old(kb-nav-progress),
+::view-transition-new(kb-nav-progress) {
+  animation: none;
+}
+
 /* Circular theme View Transition matching CSFront_Refreshed / Legacy layout */
-::view-transition-old(root),
-::view-transition-new(root) {
+:root[data-theme-transitioning='true']::view-transition-old(root),
+:root[data-theme-transitioning='true']::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
 
-::view-transition-old(root),
-:root[theme-mode='dark']::view-transition-new(root) {
+:root[data-theme-transitioning='true']::view-transition-old(root),
+:root[data-theme-transitioning='true'][theme-mode='dark']::view-transition-new(root) {
   z-index: 1;
 }
 
-::view-transition-new(root),
-:root[theme-mode='dark']::view-transition-old(root) {
+:root[data-theme-transitioning='true']::view-transition-new(root),
+:root[data-theme-transitioning='true'][theme-mode='dark']::view-transition-old(root) {
   z-index: 9999;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
   }
 
   *,

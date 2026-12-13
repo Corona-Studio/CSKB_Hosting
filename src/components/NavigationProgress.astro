@@ -1,0 +1,38 @@
+---
+import type { LocaleCode } from '@/lib/docs';
+import { resolveLoadingLabel } from '@/scripts/nav-progress';
+
+interface Props {
+  locale: LocaleCode;
+}
+
+const { locale } = Astro.props;
+const loadingLabel = resolveLoadingLabel(`/${locale}/`, locale);
+---
+
+<div
+  id="kb-nav-progress"
+  class="kb-nav-progress"
+  data-state="idle"
+  transition:persist="kb-nav-progress"
+  role="progressbar"
+  aria-valuemin="0"
+  aria-valuemax="100"
+  aria-label={loadingLabel}
+>
+  <div class="kb-nav-track" aria-hidden="true">
+    <div class="kb-nav-bar" data-nav-bar></div>
+  </div>
+  <div class="kb-nav-pill" data-nav-pill data-visible="false" aria-hidden="true">
+    <span class="kb-nav-spinner">
+      <span></span>
+      <span></span>
+      <span></span>
+    </span>
+    <span class="kb-nav-label" data-nav-label>{loadingLabel}</span>
+    <span class="kb-nav-sep">/</span>
+    <span class="kb-nav-route" data-nav-route></span>
+    <span class="kb-nav-percent" data-nav-percent>0%</span>
+  </div>
+  <span class="sr-only" role="status" aria-live="polite" data-nav-sr></span>
+</div>

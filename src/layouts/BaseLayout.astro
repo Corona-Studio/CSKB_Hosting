@@ -3,6 +3,7 @@ import { ClientRouter } from 'astro:transitions';
 import Footer from '@/components/Footer.astro';
 import Header from '@/components/Header.astro';
 import ImageLightbox from '@/components/ImageLightbox.astro';
+import NavigationProgress from '@/components/NavigationProgress.astro';
 import SearchModal from '@/components/SearchModal.astro';
 import { getLocaleConfig, LOCALE_CODES, type LocaleCode, type LocaleSwitchTarget } from '@/lib/docs';
 import '@/styles/global.css';
@@ -61,8 +62,8 @@ const switches: LocaleSwitchTarget[] =
     <meta name="description" content={metaDesc} />
     <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow'} />
     <link rel="canonical" href={canonicalUrl} />
-    <link rel="icon" type="image/png" href="/img/favicon/favicon_dark.png" />
-    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" type="image/x-icon" sizes="any" />
     {
       switches.map((sw) => (
         <link
@@ -102,6 +103,7 @@ const switches: LocaleSwitchTarget[] =
     <ClientRouter />
   </head>
   <body class="flex min-h-screen flex-col">
+    <NavigationProgress locale={locale} />
     <a
       href="#main-content"
       class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[200] focus:bg-primary focus:px-4 focus:py-2 focus:font-bold focus:text-primary-foreground"

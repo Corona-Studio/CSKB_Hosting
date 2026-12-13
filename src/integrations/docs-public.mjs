@@ -40,6 +40,7 @@ function copyDirectoryMissing(srcDir, destDir) {
  */
 export default function docsPublicIntegration() {
   const docsPublicDir = path.resolve(process.cwd(), 'docs/public');
+  const hostPublicDir = path.resolve(process.cwd(), 'public');
 
   return {
     name: 'cskb-docs-public',
@@ -53,6 +54,15 @@ export default function docsPublicIntegration() {
           const cleanUrl = decodeURIComponent(req.url.split('?')[0].split('#')[0]);
           const relative = cleanUrl.replace(/^\/+/, '');
           if (!relative) {
+            next();
+            return;
+          }
+          const hostCandidate = path.resolve(hostPublicDir, relative);
+          if (
+            hostCandidate.startsWith(hostPublicDir + path.sep) &&
+            fs.existsSync(hostCandidate) &&
+            fs.statSync(hostCandidate).isFile()
+          ) {
             next();
             return;
           }
